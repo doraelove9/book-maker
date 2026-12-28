@@ -21,6 +21,42 @@
       }
     };
   </script>
+  <style>
+    .wiki-editor-wrap {
+      position: relative;
+    }
+    .wiki-backdrop {
+      position: absolute;
+      inset: 0;
+      padding: 0.625rem 0.875rem;
+      font-size: 0.875rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow: hidden;
+      pointer-events: none;
+      color: transparent;
+      border-radius: 0.75rem;
+    }
+    .wiki-textarea {
+      position: relative;
+      background: transparent !important;
+      color: transparent;
+      caret-color: #0f172a;
+    }
+    .dark .wiki-textarea {
+      caret-color: #f8fafc;
+    }
+    .wiki-bracket-blue {
+      color: #0284c7;
+      background: rgba(14, 165, 233, 0.14);
+      border-radius: 0.25rem;
+    }
+    .dark .wiki-bracket-blue {
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.18);
+    }
+  </style>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors">
   <!-- Top Bar -->
@@ -141,7 +177,10 @@
             <label for="entryMeaning" class="block text-xs font-semibold mb-1">
               <span id="labelMeaning">意味</span> <span class="text-rose-500">*</span>
             </label>
-            <textarea id="entryMeaning" rows="3" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            <div class="wiki-editor-wrap rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus-within:ring-2 focus-within:ring-indigo-500">
+              <div id="entryMeaningBackdrop" class="wiki-backdrop" aria-hidden="true"></div>
+              <textarea id="entryMeaning" rows="3" required class="wiki-textarea w-full rounded-xl px-3.5 py-2.5 text-sm focus:outline-none"></textarea>
+            </div>
             <p id="wikiHint" class="mt-1 text-[11px] text-slate-400">[ ] の中にカーソルで辞書リンク補完（\ でエスケープ）</p>
           </div>
 
@@ -149,14 +188,20 @@
             <label for="entryTranslation" class="block text-xs font-semibold mb-1">
               <span id="labelTranslation">和訳</span>
             </label>
-            <textarea id="entryTranslation" rows="1" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            <div class="wiki-editor-wrap rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus-within:ring-2 focus-within:ring-indigo-500">
+              <div id="entryTranslationBackdrop" class="wiki-backdrop" aria-hidden="true"></div>
+              <textarea id="entryTranslation" rows="1" class="wiki-textarea w-full rounded-xl px-3.5 py-2.5 text-sm focus:outline-none"></textarea>
+            </div>
           </div>
 
           <div>
             <label for="entryExample" class="block text-xs font-semibold mb-1">
               <span id="labelExample">例文</span>
             </label>
-            <textarea id="entryExample" rows="2" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            <div class="wiki-editor-wrap rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus-within:ring-2 focus-within:ring-indigo-500">
+              <div id="entryExampleBackdrop" class="wiki-backdrop" aria-hidden="true"></div>
+              <textarea id="entryExample" rows="2" class="wiki-textarea w-full rounded-xl px-3.5 py-2.5 text-sm focus:outline-none"></textarea>
+            </div>
           </div>
 
           <div>
@@ -170,7 +215,10 @@
             <label for="entryCaveats" class="block text-xs font-semibold mb-1">
               <span id="labelCaveats">注意点・例外 (caveats)</span>
             </label>
-            <textarea id="entryCaveats" rows="2" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            <div class="wiki-editor-wrap rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus-within:ring-2 focus-within:ring-indigo-500">
+              <div id="entryCaveatsBackdrop" class="wiki-backdrop" aria-hidden="true"></div>
+              <textarea id="entryCaveats" rows="2" class="wiki-textarea w-full rounded-xl px-3.5 py-2.5 text-sm focus:outline-none"></textarea>
+            </div>
           </div>
 
           <button id="submitEntryBtn" type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-sm transition">
@@ -334,11 +382,11 @@
         labelExample: '例文',
         labelSynonyms: '類義語',
         labelCaveats: '注意点・例外 (caveats)',
-        wikiHint: '[ ] の中にカーソルで辞書リンク補完（\\ でエスケープ）',
+        wikiHint: '[ ] の中にカーソルで辞書リンク補完（\\ でエスケープ・かな同一視）',
         submitAdd: '保存して追加',
         submitEdit: '更新を保存',
         entriesHeading: '登録項目',
-        searchPlaceholder: '文字ごとに検索（赤色表示）...',
+        searchPlaceholder: '文字ごとに検索（かな同一視・赤色）...',
         searchAllPagesLabel: '全ページ検索',
         importBtn: '読込 (JSON/XML)',
         exportJsonBtn: 'JSON出力',
@@ -371,8 +419,8 @@
         emptyEntries: 'まだ項目がありません。左のフォームから追加してください。',
         posPlaceholder: '-- 品詞を選択 --',
         aliasesPlaceholder: '例: りんご, りんこ (任意・カンマ区切り)',
-        namePlaceholder: '例: serendipity / りんご',
-        meaningPlaceholder: '意味を入力（例: [ヌルポ] を見よ）',
+        namePlaceholder: '例: プログラミング / りんご',
+        meaningPlaceholder: '意味を入力（例: [ぷろぐらみんぐ] を見よ）',
         translationPlaceholder: '日本語訳を入力',
         examplePlaceholder: '例文を入力',
         synonymsPlaceholder: 'コンマ区切りで入力',
@@ -404,11 +452,11 @@
         labelExample: 'Example',
         labelSynonyms: 'Synonyms',
         labelCaveats: 'Caveats / Exceptions',
-        wikiHint: 'Place cursor inside [ ] for entry links (escape with \\)',
+        wikiHint: 'Place cursor inside [ ] for links (escape with \\, kana unified)',
         submitAdd: 'Save Entry',
         submitEdit: 'Update Entry',
         entriesHeading: 'Entries',
-        searchPlaceholder: 'Search char-by-char (red highlight)...',
+        searchPlaceholder: 'Search char-by-char (kana unified)...',
         searchAllPagesLabel: 'All pages',
         importBtn: 'Import (JSON/XML)',
         exportJsonBtn: 'Export JSON',
@@ -441,8 +489,8 @@
         emptyEntries: 'No entries yet. Add one using the form.',
         posPlaceholder: '-- Select Part of Speech --',
         aliasesPlaceholder: 'Optional, comma-separated',
-        namePlaceholder: 'e.g. serendipity',
-        meaningPlaceholder: 'Enter meaning (e.g. see [serendipity])',
+        namePlaceholder: 'e.g. プログラミング',
+        meaningPlaceholder: 'Enter meaning (e.g. see [ぷろ])',
         translationPlaceholder: 'Enter Japanese translation',
         examplePlaceholder: 'Enter example sentence',
         synonymsPlaceholder: 'Comma-separated',
@@ -456,6 +504,16 @@
       }
     };
 
+    function kataToHira(str) {
+      return String(str || '').replace(/[\u30A1-\u30F6]/g, (ch) =>
+        String.fromCharCode(ch.charCodeAt(0) - 0x60)
+      );
+    }
+
+    function normalizeKanaText(str) {
+      return kataToHira(String(str || '')).toLowerCase();
+    }
+
     function createSampleState() {
       return {
         mode: 'japanese',
@@ -466,15 +524,15 @@
             name: '基本語彙',
             entries: [
               {
-                id: 'entry-serendipity',
-                name: 'serendipity',
-                aliases: ['セレンディピティ'],
+                id: 'entry-programming',
+                name: 'プログラミング',
+                aliases: ['ぷろぐらみんぐ'],
                 pos: '名詞',
-                meaning: 'Finding something good without looking for it: a fortunate chance.',
-                translation: '思わぬ幸運・偶然の素敵な発見',
-                example: 'Meeting her at the cafe was pure serendipity.',
-                synonyms: ['fluke', 'chance'],
-                caveats: ['Mostly used in positive contexts.']
+                meaning: 'コンピュータに指示を与えるための手順やコードを書くこと。[ぷろ] の略称でも呼ばれる。',
+                translation: '',
+                example: '毎日少しずつプログラミングを練習する。',
+                synonyms: ['コーディング'],
+                caveats: ['\\ [テスト] のように書くとエスケープされる。']
               }
             ]
           },
@@ -566,8 +624,7 @@
     }
 
     function setAliasInputOpen(open) {
-      const wrap = document.getElementById('aliasInputWrap');
-      wrap.classList.toggle('hidden', !open);
+      document.getElementById('aliasInputWrap').classList.toggle('hidden', !open);
     }
 
     function getActivePage() {
@@ -581,12 +638,14 @@
     }
 
     function findEntryByTarget(targetName) {
-      const q = String(targetName || '').trim().toLowerCase();
+      const q = normalizeKanaText(targetName).trim();
       if (!q) return null;
       const all = getAllEntriesWithPage();
       return (
-        all.find(({ entry }) => entry.name.trim().toLowerCase() === q) ||
-        all.find(({ entry }) => (entry.aliases || []).some((a) => a.trim().toLowerCase() === q)) ||
+        all.find(({ entry }) => normalizeKanaText(entry.name).trim() === q) ||
+        all.find(({ entry }) => (entry.aliases || []).some((a) => normalizeKanaText(a).trim() === q)) ||
+        all.find(({ entry }) => normalizeKanaText(entry.name).includes(q)) ||
+        all.find(({ entry }) => (entry.aliases || []).some((a) => normalizeKanaText(a).includes(q))) ||
         null
       );
     }
@@ -639,8 +698,64 @@
       return out;
     }
 
+    function updateEditorWikiBackdrop(textarea) {
+      const backdrop = document.getElementById(`${textarea.id}Backdrop`);
+      if (!backdrop) return;
+      const src = textarea.value || '';
+      backdrop.innerHTML = '';
+
+      let cursor = 0;
+      while (cursor < src.length) {
+        const openIdx = src.indexOf('[', cursor);
+        if (openIdx === -1) {
+          backdrop.appendChild(document.createTextNode(src.slice(cursor)));
+          break;
+        }
+
+        if (isEscapedAt(src, openIdx)) {
+          backdrop.appendChild(document.createTextNode(src.slice(cursor, openIdx + 1)));
+          cursor = openIdx + 1;
+          continue;
+        }
+
+        let closeIdx = -1;
+        for (let i = openIdx + 1; i < src.length; i++) {
+          if (src[i] === ']' && !isEscapedAt(src, i)) {
+            closeIdx = i;
+            break;
+          }
+        }
+
+        if (closeIdx === -1) {
+          backdrop.appendChild(document.createTextNode(src.slice(cursor)));
+          break;
+        }
+
+        if (openIdx > cursor) {
+          backdrop.appendChild(document.createTextNode(src.slice(cursor, openIdx)));
+        }
+
+        const span = document.createElement('span');
+        span.className = 'wiki-bracket-blue';
+        span.textContent = src.slice(openIdx, closeIdx + 1);
+        backdrop.appendChild(span);
+
+        cursor = closeIdx + 1;
+      }
+
+      backdrop.scrollTop = textarea.scrollTop;
+      backdrop.scrollLeft = textarea.scrollLeft;
+    }
+
+    function syncAllWikiBackdrops() {
+      WIKI_FIELD_IDS.forEach((id) => {
+        const ta = document.getElementById(id);
+        if (ta) updateEditorWikiBackdrop(ta);
+      });
+    }
+
     function getSearchChars(query) {
-      const q = String(query || '').toLowerCase();
+      const q = normalizeKanaText(query);
       if (!q) return [];
       return Array.from(new Set(Array.from(q).filter((ch) => !/\s/.test(ch))));
     }
@@ -671,7 +786,7 @@
       };
 
       for (const ch of Array.from(str)) {
-        const hit = charSet.has(ch.toLowerCase());
+        const hit = charSet.has(normalizeKanaText(ch));
         if (hit !== isBufMatch) {
           flush();
           isBufMatch = hit;
@@ -783,13 +898,10 @@
         return;
       }
 
-      const q = ctx.query.trim().toLowerCase();
+      const q = normalizeKanaText(ctx.query).trim();
       const candidates = getAllEntriesWithPage().filter(({ page, entry }) => {
         if (!q) return true;
-        return [entry.name, page.name, ...(entry.aliases || [])]
-          .join(' ')
-          .toLowerCase()
-          .includes(q);
+        return normalizeKanaText([entry.name, page.name, ...(entry.aliases || [])].join(' ')).includes(q);
       });
 
       const pop = document.getElementById('wikiSuggestPopover');
@@ -853,6 +965,7 @@
       const endIdx = closeIdx !== -1 ? closeIdx + 1 : pos;
       const inserted = `[${entryName}]`;
       textarea.value = val.slice(0, openIdx) + inserted + val.slice(endIdx);
+      updateEditorWikiBackdrop(textarea);
       const nextCaret = openIdx + inserted.length;
       textarea.focus();
       textarea.setSelectionRange(nextCaret, nextCaret);
@@ -940,7 +1053,7 @@
     }
 
     function renderEntries() {
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const q = document.getElementById('searchInput').value.trim();
       const searchChars = getSearchChars(q);
       const searchAll = document.getElementById('searchAllPages').checked;
       const activePage = getActivePage();
@@ -951,7 +1064,7 @@
 
       const filtered = searchChars.length > 0
         ? pool.filter(({ entry }) => {
-            const hay = [
+            const hay = normalizeKanaText([
               entry.name,
               entry.meaning,
               entry.translation,
@@ -960,9 +1073,7 @@
               ...(entry.aliases || []),
               ...(entry.synonyms || []),
               ...(entry.caveats || [])
-            ]
-              .join(' ')
-              .toLowerCase();
+            ].join(' '));
             return searchChars.every((ch) => hay.includes(ch));
           })
         : pool;
@@ -1174,6 +1285,7 @@
       document.getElementById('entryExample').value = entry.example || '';
       document.getElementById('entrySynonyms').value = (entry.synonyms || []).join(', ');
       document.getElementById('entryCaveats').value = (entry.caveats || []).join(', ');
+      syncAllWikiBackdrops();
       applyI18n();
       renderPages();
       document.getElementById('entryName').focus();
@@ -1185,6 +1297,7 @@
       document.getElementById('entryForm').reset();
       setAliasInputOpen(false);
       renderPosOptions('');
+      syncAllWikiBackdrops();
       applyI18n();
     }
 
@@ -1416,7 +1529,11 @@
 
     WIKI_FIELD_IDS.forEach((id) => {
       const ta = document.getElementById(id);
-      ta.addEventListener('input', () => updateWikiPopover(ta));
+      ta.addEventListener('input', () => {
+        updateEditorWikiBackdrop(ta);
+        updateWikiPopover(ta);
+      });
+      ta.addEventListener('scroll', () => updateEditorWikiBackdrop(ta));
       ta.addEventListener('click', () => updateWikiPopover(ta));
       ta.addEventListener('keyup', (e) => {
         if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) {
@@ -1459,6 +1576,7 @@
 
     document.getElementById('themeToggleBtn').addEventListener('click', () => {
       document.documentElement.classList.toggle('dark');
+      syncAllWikiBackdrops();
     });
 
     document.getElementById('addPageBtn').addEventListener('click', () => {
@@ -1649,6 +1767,7 @@
 
     // Initial render
     applyI18n();
+    syncAllWikiBackdrops();
     renderPages();
     renderEntries();
   </script>
