@@ -111,10 +111,8 @@
             <label for="entryName" class="block text-xs font-semibold mb-1">
               <span id="labelName">名前</span> <span class="text-rose-500">*</span>
             </label>
-            <input id="entryName" type="text" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <textarea id="entryName" rows="1" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
           </div>
-
-          
 
           <div>
             <label for="entryPos" class="block text-xs font-semibold mb-1">
@@ -134,7 +132,7 @@
             <label for="entryTranslation" class="block text-xs font-semibold mb-1">
               <span id="labelTranslation">和訳</span>
             </label>
-            <input id="entryTranslation" type="text" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <textarea id="entryTranslation" rows="1" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
           </div>
 
           <div>
@@ -148,14 +146,16 @@
             <label for="entrySynonyms" class="block text-xs font-semibold mb-1">
               <span id="labelSynonyms">類義語</span>
             </label>
-            <input id="entrySynonyms" type="text" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <textarea id="entrySynonyms" rows="1" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
           </div>
-           <div>
+
+          <div>
             <label for="entryAliases" class="block text-xs font-semibold mb-1">
               <span id="labelAliases">よみがな (aliases)</span>
             </label>
-            <input id="entryAliases" type="text" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <textarea id="entryAliases" rows="1" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
           </div>
+
           <div>
             <label for="entryCaveats" class="block text-xs font-semibold mb-1">
               <span id="labelCaveats">注意点・例外 (caveats)</span>
@@ -293,7 +293,7 @@
       { ja: '動詞（補助動詞）', en: 'Auxiliary Verb (Subsidiary)' },
       { ja: '動詞（意志動詞）', en: 'Volitional Verb' },
       { ja: '動詞（無意志動詞）', en: 'Non-volitional Verb' },
-      { ja: '動詞（継続動詞）', en: ' durative Verb' },
+      { ja: '動詞（継続動詞）', en: 'Durative Verb' },
       { ja: '動詞（瞬間動詞）', en: 'Punctual Verb' },
       { ja: '略語', en: 'Abbreviation' },
       { ja: 'スラング', en: 'Slang' },
@@ -337,6 +337,7 @@
         closeBtn: '閉じる',
         copyBtn: 'コピー',
         copied: 'コピーしました。',
+        copyFailed: 'コピーに失敗しました。',
         downloadBtn: 'ダウンロード',
         importModalTitle: 'JSON / XML 読み込み',
         importFileLabel: 'ファイルから読み込み (.json / .xml)',
@@ -402,6 +403,7 @@
         closeBtn: 'Close',
         copyBtn: 'Copy',
         copied: 'Copied to clipboard.',
+        copyFailed: 'Failed to copy.',
         downloadBtn: 'Download',
         importModalTitle: 'Import JSON / XML',
         importFileLabel: 'Load from file (.json / .xml)',
@@ -530,7 +532,7 @@
 
     function parseCsv(val) {
       return String(val || '')
-        .split(/[,、]/)
+        .split(',')
         .map((s) => s.trim())
         .filter(Boolean);
     }
@@ -689,7 +691,7 @@
         titleWrap.className = 'flex flex-wrap items-center gap-2';
 
         const nameEl = document.createElement('h3');
-        nameEl.className = 'text-base font-bold';
+        nameEl.className = 'text-base font-bold whitespace-pre-line';
         nameEl.textContent = entry.name;
         titleWrap.appendChild(nameEl);
 
@@ -764,40 +766,40 @@
 
         if (entry.aliases && entry.aliases.length > 0) {
           const al = document.createElement('p');
-          al.className = 'text-xs text-slate-500 dark:text-slate-400';
+          al.className = 'text-xs whitespace-pre-line text-slate-500 dark:text-slate-400';
           al.textContent = `${t('labelAliases')}: ${entry.aliases.join(', ')}`;
           card.appendChild(al);
         }
 
         const meaning = document.createElement('p');
-        meaning.className = 'text-sm leading-relaxed';
+        meaning.className = 'text-sm leading-relaxed whitespace-pre-line';
         meaning.textContent = entry.meaning;
         card.appendChild(meaning);
 
         if (state.mode === 'english' && entry.translation) {
           const tr = document.createElement('p');
-          tr.className = 'text-sm text-indigo-600 dark:text-indigo-300 font-medium';
+          tr.className = 'text-sm whitespace-pre-line text-indigo-600 dark:text-indigo-300 font-medium';
           tr.textContent = `${t('labelTranslation')}: ${entry.translation}`;
           card.appendChild(tr);
         }
 
         if (entry.example) {
           const ex = document.createElement('p');
-          ex.className = 'text-xs italic text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/70 rounded-lg px-3 py-2';
+          ex.className = 'text-xs italic whitespace-pre-line text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/70 rounded-lg px-3 py-2';
           ex.textContent = entry.example;
           card.appendChild(ex);
         }
 
         if (entry.synonyms && entry.synonyms.length > 0) {
           const syn = document.createElement('p');
-          syn.className = 'text-xs text-slate-500 dark:text-slate-400';
+          syn.className = 'text-xs whitespace-pre-line text-slate-500 dark:text-slate-400';
           syn.textContent = `${t('labelSynonyms')}: ${entry.synonyms.join(', ')}`;
           card.appendChild(syn);
         }
 
         if (entry.caveats && entry.caveats.length > 0) {
           const cav = document.createElement('p');
-          cav.className = 'text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 rounded-lg px-3 py-1.5';
+          cav.className = 'text-xs whitespace-pre-line text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 rounded-lg px-3 py-1.5';
           cav.textContent = `${t('labelCaveats')}: ${entry.caveats.join(' / ')}`;
           card.appendChild(cav);
         }
@@ -1177,11 +1179,20 @@
       r.addEventListener('change', renderExportModal);
     });
 
-    document.getElementById('copyExportBtn').addEventListener('click', () => {
+    document.getElementById('copyExportBtn').addEventListener('click', async () => {
       const ta = document.getElementById('exportOutput');
-      ta.select();
-      document.execCommand('copy');
-      showToast(t('copied'));
+      const text = ta.value;
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          ta.select();
+          document.execCommand('copy');
+        }
+        showToast(t('copied'));
+      } catch {
+        showToast(t('copyFailed'));
+      }
     });
 
     document.getElementById('downloadExportBtn').addEventListener('click', () => {
