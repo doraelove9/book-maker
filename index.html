@@ -1093,9 +1093,9 @@
         return;
       }
 
-      const canReorder = !q && !searchAll;
+      const canReorder = searchChars.length === 0 && !searchAll;
 
-      filtered.forEach(({ page, entry }, idx) => {
+      filtered.forEach(({ page, entry }) => {
         const card = document.createElement('article');
         card.draggable = canReorder;
         card.dataset.entryId = entry.id;
@@ -1107,7 +1107,7 @@
           card.addEventListener('drop', (e) => {
             e.preventDefault();
             if (!draggedEntryId || draggedEntryId === entry.id) return;
-            const entries = activePage.entries;
+            const entries = page.entries;
             const from = entries.findIndex((x) => x.id === draggedEntryId);
             const to = entries.findIndex((x) => x.id === entry.id);
             if (from < 0 || to < 0) return;
@@ -1146,13 +1146,16 @@
         actions.className = 'flex items-center gap-1';
 
         if (canReorder) {
+          const realIdx = page.entries.findIndex((x) => x.id === entry.id);
+
           const upBtn = document.createElement('button');
           upBtn.type = 'button';
           upBtn.className = 'px-2 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-30';
           upBtn.textContent = '↑';
-          upBtn.disabled = idx === 0;
+          upBtn.disabled = realIdx <= 0;
           upBtn.addEventListener('click', () => {
-            [activePage.entries[idx - 1], activePage.entries[idx]] = [activePage.entries[idx], activePage.entries[idx - 1]];
+            if (realIdx <= 0) return;
+            [page.entries[realIdx - 1], page.entries[realIdx]] = [page.entries[realIdx], page.entries[realIdx - 1]];
             saveState();
             renderEntries();
           });
@@ -1161,9 +1164,10 @@
           downBtn.type = 'button';
           downBtn.className = 'px-2 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-30';
           downBtn.textContent = '↓';
-          downBtn.disabled = idx === activePage.entries.length - 1;
+          downBtn.disabled = realIdx < 0 || realIdx >= page.entries.length - 1;
           downBtn.addEventListener('click', () => {
-            [activePage.entries[idx + 1], activePage.entries[idx]] = [activePage.entries[idx], activePage.entries[idx + 1]];
+            if (realIdx < 0 || realIdx >= page.entries.length - 1) return;
+            [page.entries[realIdx + 1], page.entries[realIdx]] = [page.entries[realIdx], page.entries[realIdx + 1]];
             saveState();
             renderEntries();
           });
