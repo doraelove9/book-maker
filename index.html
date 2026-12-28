@@ -1166,7 +1166,7 @@
         }
         showToast(t('entryUpdated'));
       } else {
-        page.entries.push({
+        page.entries.unshift({
           id: `entry-${Date.now()}`,
           name,
           aliases,
