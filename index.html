@@ -111,10 +111,23 @@
           <input type="hidden" id="editingEntryId" />
 
           <div>
-            <label for="entryName" class="block text-xs font-semibold mb-1">
-              <span id="labelName">名前</span> <span class="text-rose-500">*</span>
-            </label>
+            <div class="flex items-center justify-between mb-1">
+              <button id="nameLabelToggleBtn" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold hover:text-indigo-600 dark:hover:text-indigo-400 transition cursor-pointer">
+                <span id="labelName">名前</span>
+                <span class="text-rose-500">*</span>
+                <span id="aliasToggleBadge" class="px-1.5 py-0.5 rounded-md text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                  + よみがな
+                </span>
+              </button>
+            </div>
             <textarea id="entryName" rows="1" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+
+            <div id="aliasInputWrap" class="hidden mt-2 rounded-xl border border-indigo-200/80 dark:border-indigo-900/60 bg-indigo-50/40 dark:bg-indigo-950/20 p-2.5">
+              <label for="entryAliases" class="block text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 mb-1">
+                <span id="labelAliases">よみがな (aliases)</span>
+              </label>
+              <textarea id="entryAliases" rows="1" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            </div>
           </div>
 
           <div>
@@ -151,13 +164,6 @@
               <span id="labelSynonyms">類義語</span>
             </label>
             <textarea id="entrySynonyms" rows="1" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-          </div>
-
-          <div>
-            <label for="entryAliases" class="block text-xs font-semibold mb-1">
-              <span id="labelAliases">よみがな (aliases)</span>
-            </label>
-            <textarea id="entryAliases" rows="1" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
           </div>
 
           <div>
@@ -320,6 +326,7 @@
         formTitleEdit: '項目を編集',
         resetForm: 'クリア',
         labelName: '名前',
+        aliasToggleBadge: '+ よみがな',
         labelAliases: 'よみがな (aliases)',
         labelPos: '品詞',
         labelMeaning: '意味',
@@ -331,7 +338,7 @@
         submitAdd: '保存して追加',
         submitEdit: '更新を保存',
         entriesHeading: '登録項目',
-        searchPlaceholder: '名前・意味・よみがなで検索...',
+        searchPlaceholder: '文字ごとに検索（赤色表示）...',
         searchAllPagesLabel: '全ページ検索',
         importBtn: '読込 (JSON/XML)',
         exportJsonBtn: 'JSON出力',
@@ -363,7 +370,7 @@
         deleteBtn: '削除',
         emptyEntries: 'まだ項目がありません。左のフォームから追加してください。',
         posPlaceholder: '-- 品詞を選択 --',
-        aliasesPlaceholder: '例: りんご, りんこ (任意・コンマ区切り)',
+        aliasesPlaceholder: '例: りんご, りんこ (任意・カンマ区切り)',
         namePlaceholder: '例: serendipity / りんご',
         meaningPlaceholder: '意味を入力（例: [ヌルポ] を見よ）',
         translationPlaceholder: '日本語訳を入力',
@@ -389,6 +396,7 @@
         formTitleEdit: 'Edit Entry',
         resetForm: 'Clear',
         labelName: 'Name',
+        aliasToggleBadge: '+ Reading',
         labelAliases: 'Reading / Kana (aliases)',
         labelPos: 'Part of Speech',
         labelMeaning: 'Meaning',
@@ -400,7 +408,7 @@
         submitAdd: 'Save Entry',
         submitEdit: 'Update Entry',
         entriesHeading: 'Entries',
-        searchPlaceholder: 'Search name, meaning, aliases...',
+        searchPlaceholder: 'Search char-by-char (red highlight)...',
         searchAllPagesLabel: 'All pages',
         importBtn: 'Import (JSON/XML)',
         exportJsonBtn: 'Export JSON',
@@ -557,6 +565,11 @@
       showToast._timer = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
+    function setAliasInputOpen(open) {
+      const wrap = document.getElementById('aliasInputWrap');
+      wrap.classList.toggle('hidden', !open);
+    }
+
     function getActivePage() {
       return state.pages.find((p) => p.id === state.activePageId) || state.pages[0];
     }
@@ -626,24 +639,65 @@
       return out;
     }
 
-    function appendWikiFormattedText(container, text) {
+    function getSearchChars(query) {
+      const q = String(query || '').toLowerCase();
+      if (!q) return [];
+      return Array.from(new Set(Array.from(q).filter((ch) => !/\s/.test(ch))));
+    }
+
+    function appendHighlightedText(container, text, query) {
+      const str = String(text ?? '');
+      const chars = getSearchChars(query);
+      if (chars.length === 0) {
+        container.appendChild(document.createTextNode(str));
+        return;
+      }
+
+      const charSet = new Set(chars);
+      let buffer = '';
+      let isBufMatch = false;
+
+      const flush = () => {
+        if (!buffer) return;
+        if (isBufMatch) {
+          const mark = document.createElement('mark');
+          mark.className = 'bg-rose-100/80 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 font-semibold rounded px-0.5';
+          mark.textContent = buffer;
+          container.appendChild(mark);
+        } else {
+          container.appendChild(document.createTextNode(buffer));
+        }
+        buffer = '';
+      };
+
+      for (const ch of Array.from(str)) {
+        const hit = charSet.has(ch.toLowerCase());
+        if (hit !== isBufMatch) {
+          flush();
+          isBufMatch = hit;
+        }
+        buffer += ch;
+      }
+      flush();
+    }
+
+    function appendWikiFormattedText(container, text, searchQuery = '') {
       const src = String(text ?? '');
       let cursor = 0;
 
       while (cursor < src.length) {
         const openIdx = src.indexOf('[', cursor);
         if (openIdx === -1) {
-          container.appendChild(document.createTextNode(unescapeBrackets(src.slice(cursor))));
+          appendHighlightedText(container, unescapeBrackets(src.slice(cursor)), searchQuery);
           break;
         }
 
         if (isEscapedAt(src, openIdx)) {
-          container.appendChild(document.createTextNode(unescapeBrackets(src.slice(cursor, openIdx + 1))));
+          appendHighlightedText(container, unescapeBrackets(src.slice(cursor, openIdx + 1)), searchQuery);
           cursor = openIdx + 1;
           continue;
         }
 
-        // Find matching unescaped ']'
         let closeIdx = -1;
         for (let i = openIdx + 1; i < src.length; i++) {
           if (src[i] === ']' && !isEscapedAt(src, i)) {
@@ -653,12 +707,12 @@
         }
 
         if (closeIdx === -1) {
-          container.appendChild(document.createTextNode(unescapeBrackets(src.slice(cursor))));
+          appendHighlightedText(container, unescapeBrackets(src.slice(cursor)), searchQuery);
           break;
         }
 
         if (openIdx > cursor) {
-          container.appendChild(document.createTextNode(unescapeBrackets(src.slice(cursor, openIdx))));
+          appendHighlightedText(container, unescapeBrackets(src.slice(cursor, openIdx)), searchQuery);
         }
 
         const inner = src.slice(openIdx + 1, closeIdx).trim();
@@ -669,7 +723,7 @@
           linkBtn.className = found
             ? 'inline underline decoration-indigo-500/80 underline-offset-2 font-semibold text-indigo-600 dark:text-indigo-300 hover:text-indigo-500 cursor-pointer'
             : 'inline underline decoration-rose-400/80 underline-offset-2 text-rose-600 dark:text-rose-400 hover:text-rose-500 cursor-pointer';
-          linkBtn.textContent = inner;
+          appendHighlightedText(linkBtn, inner, searchQuery);
           linkBtn.title = found ? `${found.page.name} / ${found.entry.name}` : t('linkNotFound');
           linkBtn.addEventListener('click', (e) => {
             e.preventDefault();
@@ -678,7 +732,7 @@
           });
           container.appendChild(linkBtn);
         } else {
-          container.appendChild(document.createTextNode('[]'));
+          appendHighlightedText(container, '[]', searchQuery);
         }
 
         cursor = closeIdx + 1;
@@ -887,6 +941,7 @@
 
     function renderEntries() {
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const searchChars = getSearchChars(q);
       const searchAll = document.getElementById('searchAllPages').checked;
       const activePage = getActivePage();
 
@@ -894,9 +949,9 @@
         ? state.pages.flatMap((p) => p.entries.map((e) => ({ page: p, entry: e })))
         : activePage.entries.map((e) => ({ page: activePage, entry: e }));
 
-      const filtered = q
-        ? pool.filter(({ entry }) =>
-            [
+      const filtered = searchChars.length > 0
+        ? pool.filter(({ entry }) => {
+            const hay = [
               entry.name,
               entry.meaning,
               entry.translation,
@@ -907,9 +962,9 @@
               ...(entry.caveats || [])
             ]
               .join(' ')
-              .toLowerCase()
-              .includes(q)
-          )
+              .toLowerCase();
+            return searchChars.every((ch) => hay.includes(ch));
+          })
         : pool;
 
       document.getElementById('entryCountBadge').textContent = String(filtered.length);
@@ -957,7 +1012,7 @@
 
         const nameEl = document.createElement('h3');
         nameEl.className = 'text-base font-bold whitespace-pre-line';
-        nameEl.textContent = entry.name;
+        appendHighlightedText(nameEl, entry.name, q);
         titleWrap.appendChild(nameEl);
 
         const posObj = POS_OPTIONS.find((p) => p.ja === entry.pos);
@@ -1032,7 +1087,8 @@
         if (entry.aliases && entry.aliases.length > 0) {
           const al = document.createElement('p');
           al.className = 'text-xs whitespace-pre-line text-slate-500 dark:text-slate-400';
-          al.textContent = `${t('labelAliases')}: ${entry.aliases.join(', ')}`;
+          al.append(`${t('labelAliases')}: `);
+          appendHighlightedText(al, entry.aliases.join(', '), q);
           card.appendChild(al);
         }
 
@@ -1046,7 +1102,7 @@
 
         const meaning = document.createElement('p');
         meaning.className = 'text-sm leading-relaxed whitespace-pre-line';
-        appendWikiFormattedText(meaning, entry.meaning);
+        appendWikiFormattedText(meaning, entry.meaning, q);
         meaningWrap.appendChild(meaning);
         card.appendChild(meaningWrap);
 
@@ -1054,14 +1110,14 @@
           const tr = document.createElement('p');
           tr.className = 'text-sm whitespace-pre-line text-indigo-600 dark:text-indigo-300 font-medium';
           tr.append(`${t('labelTranslation')}: `);
-          appendWikiFormattedText(tr, entry.translation);
+          appendWikiFormattedText(tr, entry.translation, q);
           card.appendChild(tr);
         }
 
         if (entry.example) {
           const ex = document.createElement('p');
           ex.className = 'text-xs italic whitespace-pre-line text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/70 rounded-lg px-3 py-2';
-          appendWikiFormattedText(ex, entry.example);
+          appendWikiFormattedText(ex, entry.example, q);
           card.appendChild(ex);
         }
 
@@ -1077,7 +1133,7 @@
           entry.synonyms.forEach((s) => {
             const chip = document.createElement('span');
             chip.className = 'inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 whitespace-pre-line';
-            chip.textContent = unescapeBrackets(s);
+            appendHighlightedText(chip, unescapeBrackets(s), q);
             synWrap.appendChild(chip);
           });
 
@@ -1088,7 +1144,7 @@
           const cav = document.createElement('p');
           cav.className = 'text-xs whitespace-pre-line text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 rounded-lg px-3 py-1.5';
           cav.append(`${t('labelCaveats')}: `);
-          appendWikiFormattedText(cav, entry.caveats.join(' / '));
+          appendWikiFormattedText(cav, entry.caveats.join(' / '), q);
           card.appendChild(cav);
         }
 
@@ -1109,7 +1165,9 @@
       state.activePageId = page.id;
       document.getElementById('editingEntryId').value = entry.id;
       document.getElementById('entryName').value = entry.name || '';
-      document.getElementById('entryAliases').value = (entry.aliases || []).join(', ');
+      const aliasStr = (entry.aliases || []).join(', ');
+      document.getElementById('entryAliases').value = aliasStr;
+      setAliasInputOpen(Boolean(aliasStr));
       renderPosOptions(entry.pos || '');
       document.getElementById('entryMeaning').value = entry.meaning || '';
       document.getElementById('entryTranslation').value = entry.translation || '';
@@ -1125,6 +1183,7 @@
       hideWikiPopover();
       document.getElementById('editingEntryId').value = '';
       document.getElementById('entryForm').reset();
+      setAliasInputOpen(false);
       renderPosOptions('');
       applyI18n();
     }
@@ -1183,6 +1242,7 @@
       document.getElementById('resetFormBtn').textContent = t('resetForm');
 
       document.getElementById('labelName').textContent = t('labelName');
+      document.getElementById('aliasToggleBadge').textContent = t('aliasToggleBadge');
       document.getElementById('labelAliases').textContent = t('labelAliases');
       document.getElementById('labelPos').textContent = t('labelPos');
       document.getElementById('labelMeaning').textContent = t('labelMeaning');
@@ -1345,6 +1405,15 @@
     }
 
     // Event bindings
+    document.getElementById('nameLabelToggleBtn').addEventListener('click', () => {
+      const wrap = document.getElementById('aliasInputWrap');
+      const willOpen = wrap.classList.contains('hidden');
+      setAliasInputOpen(willOpen);
+      if (willOpen) {
+        document.getElementById('entryAliases').focus();
+      }
+    });
+
     WIKI_FIELD_IDS.forEach((id) => {
       const ta = document.getElementById(id);
       ta.addEventListener('input', () => updateWikiPopover(ta));
