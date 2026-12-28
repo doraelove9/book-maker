@@ -480,6 +480,20 @@
       };
     }
 
+    function parseCsv(val) {
+      return String(val || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    function normalizeStringArray(val) {
+      if (Array.isArray(val)) {
+        return val.flatMap((item) => parseCsv(item));
+      }
+      return parseCsv(val);
+    }
+
     let state = loadState();
     let exportFormat = 'json';
     let draggedPageId = null;
@@ -494,9 +508,9 @@
         parsed.pages.forEach((p) => {
           p.entries = Array.isArray(p.entries) ? p.entries : [];
           p.entries.forEach((e) => {
-            e.aliases = Array.isArray(e.aliases) ? e.aliases : [];
-            e.synonyms = Array.isArray(e.synonyms) ? e.synonyms : [];
-            e.caveats = Array.isArray(e.caveats) ? e.caveats : [];
+            e.aliases = normalizeStringArray(e.aliases);
+            e.synonyms = normalizeStringArray(e.synonyms);
+            e.caveats = normalizeStringArray(e.caveats);
           });
         });
         if (!parsed.pages.some((p) => p.id === parsed.activePageId)) {
@@ -528,13 +542,6 @@
       el.classList.remove('hidden');
       clearTimeout(showToast._timer);
       showToast._timer = setTimeout(() => el.classList.add('hidden'), 2600);
-    }
-
-    function parseCsv(val) {
-      return String(val || '')
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean);
     }
 
     function getActivePage() {
@@ -791,10 +798,22 @@
         }
 
         if (entry.synonyms && entry.synonyms.length > 0) {
-          const syn = document.createElement('p');
-          syn.className = 'text-xs whitespace-pre-line text-slate-500 dark:text-slate-400';
-          syn.textContent = `${t('labelSynonyms')}: ${entry.synonyms.join(', ')}`;
-          card.appendChild(syn);
+          const synWrap = document.createElement('div');
+          synWrap.className = 'flex flex-wrap items-center gap-1.5';
+
+          const synLabel = document.createElement('span');
+          synLabel.className = 'text-xs text-slate-500 dark:text-slate-400 mr-0.5';
+          synLabel.textContent = `${t('labelSynonyms')}:`;
+          synWrap.appendChild(synLabel);
+
+          entry.synonyms.forEach((s) => {
+            const chip = document.createElement('span');
+            chip.className = 'inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 whitespace-pre-line';
+            chip.textContent = s;
+            synWrap.appendChild(chip);
+          });
+
+          card.appendChild(synWrap);
         }
 
         if (entry.caveats && entry.caveats.length > 0) {
@@ -1036,13 +1055,13 @@
         entries: (Array.isArray(p.entries) ? p.entries : []).map((e, j) => ({
           id: e.id || `entry-imp-${Date.now()}-${i}-${j}`,
           name: e.name || '',
-          aliases: Array.isArray(e.aliases) ? e.aliases : parseCsv(e.aliases),
+          aliases: normalizeStringArray(e.aliases),
           pos: e.pos || '名詞',
           meaning: e.meaning || '',
           translation: e.translation || '',
           example: e.example || '',
-          synonyms: Array.isArray(e.synonyms) ? e.synonyms : parseCsv(e.synonyms),
-          caveats: Array.isArray(e.caveats) ? e.caveats : parseCsv(e.caveats)
+          synonyms: normalizeStringArray(e.synonyms),
+          caveats: normalizeStringArray(e.caveats)
         }))
       }));
       return { mode: data.mode === 'english' ? 'english' : state.mode, pages };
