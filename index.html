@@ -38,6 +38,22 @@
       color: transparent;
       border-radius: 0.75rem;
     }
+    .wiki-backdrop {
+      position: absolute;
+      inset: 0;
+      padding: 0.625rem 0.875rem;
+      font-size: 0.875rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow: hidden;
+      pointer-events: none;
+      color: #0f172a;
+      border-radius: 0.75rem;
+    }
+    .dark .wiki-backdrop {
+      color: #f8fafc;
+    }
     .wiki-textarea {
       position: relative;
       background: transparent !important;
@@ -46,15 +62,6 @@
     }
     .dark .wiki-textarea {
       caret-color: #f8fafc;
-    }
-    .wiki-bracket-blue {
-      color: #0284c7;
-      background: rgba(14, 165, 233, 0.14);
-      border-radius: 0.25rem;
-    }
-    .dark .wiki-bracket-blue {
-      color: #38bdf8;
-      background: rgba(56, 189, 248, 0.18);
     }
   </style>
 </head>
