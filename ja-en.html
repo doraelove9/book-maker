@@ -47,7 +47,7 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <a href="./index.html" class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+        <a href="./index.html" id="backPortalBtn" class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
           ← ポータル
         </a>
         <div class="inline-flex rounded-xl p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" role="group" aria-label="Language">
@@ -437,7 +437,8 @@
         pageRenamed: 'ページ名を変更しました。',
         pageDeleted: 'ページを削除しました。',
         linkNotFound: '該当する辞書項目が見つかりません。',
-        noCandidates: '該当する項目がありません'
+        noCandidates: '該当する項目がありません',
+        backPortal: '← ポータル'
       },
       english: {
         appTitle: 'Dictionary Maker',
@@ -507,6 +508,7 @@
         pageRenamed: 'Page renamed.',
         pageDeleted: 'Page deleted.',
         linkNotFound: 'Target dictionary entry not found.',
+        backPortal: '← Portal',
         noCandidates: 'No matching entries'
       }
     };
@@ -1405,7 +1407,7 @@
       document.getElementById('renameModalTitle').textContent = t('renameModalTitle');
       document.getElementById('cancelRenameBtn').textContent = t('cancelBtn');
       document.getElementById('confirmRenameBtn').textContent = t('saveBtn');
-
+      document.getElementById('backPortalBtn').textContent = t('backPortal');
       const currentPos = document.getElementById('entryPos').value;
       renderPosOptions(currentPos);
     }
