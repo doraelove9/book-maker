@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dictionary Maker / 사전·词典制作器</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'Noto Sans SC', 'system-ui', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .wiki-editor-wrap {
+      position: relative;
+    }
+    .wiki-backdrop {
+      position: absolute;
+      inset: 0;
+      padding: 0.625rem 0.875rem;
+      font-size: 0.875rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow: hidden;
+      pointer-events: none;
+      color: #0f172a;
+      border-radius: 0.75rem;
+    }
+    .dark .wiki-backdrop {
+      color: #f8fafc;
+    }
+    .wiki-textarea {
+      position: relative;
+      background: transparent !important;
+      color: transparent;
+      caret-color: #0f172a;
+    }
+    .dark .wiki-textarea {
+      caret-color: #f8fafc;
+    }
+    .wiki-bracket-blue {
+      color: #0284c7;
+      background: rgba(14, 165, 233, 0.14);
+      border-radius: 0.25rem;
+    }
+    .dark .wiki-bracket-blue {
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.18);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors">
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-sm">
+          사
+        </div>
+        <div>
+          <h1 id="appTitle" class="text-lg font-bold tracking-tight">사전 메이커</h1>
+          <p id="appSubtitle" class="text-xs text-slate-500 dark:text-slate-400">JSON / XML 지원 · 다중 페이지 사전 제작</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Language Switcher -->
+        <div class="inline-flex rounded-xl p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" role="group" aria-label="Language">
+          <button id="langKoBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition bg-indigo-600 text-white">
+            한국어
+          </button>
+          <button id="langZhBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700">
+            中文
+          </button>
+        </div>
+
+        <!-- Import / Export Buttons -->
+        <button id="openImportBtn" type="button" class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+          가져오기 (JSON/XML)
+        </button>
+        <button id="exportJsonBtn" type="button" class="px-3 py-2 text-xs font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-500 transition shadow-sm">
+          JSON 내보내기
+        </button>
+        <button id="exportXmlBtn" type="button" class="px-3 py-2 text-xs font-semibold rounded-xl bg-emerald-600 text-white hover:bg-emerald-500 transition shadow-sm">
+          XML 내보내기
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="themeToggleBtn" type="button" class="p-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition" title="Theme">
+          🌓
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 text-white px-4 py-3 text-sm shadow-xl border border-slate-700"></div>
+
+  <!-- Bracket Autocomplete Popover -->
+  <div id="wikiSuggestPopover" class="fixed z-50 hidden w-72 max-h-64 overflow-y-auto rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl p-1.5 space-y-0.5"></div>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Pages Bar -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <h2 id="pagesLabel" class="text-sm font-bold text-slate-700 dark:text-slate-200">페이지</h2>
+          <span id="reorderHint" class="text-xs text-slate-400">드래그 또는 화살표로 순서 변경</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="addPageBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-500 transition">
+            + 페이지 추가
+          </button>
+          <button id="renamePageBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+            이름 변경
+          </button>
+          <button id="deletePageBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">
+            페이지 삭제
+          </button>
+        </div>
+      </div>
+      <div id="pageTabs" class="flex flex-wrap gap-2"></div>
+    </section>
+
+    <!-- Grid: Form + Entries -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Entry Form -->
+      <section class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h2 id="formTitle" class="text-base font-bold">항목 추가</h2>
+          <button id="resetFormBtn" type="button" class="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 underline">
+            초기화
+          </button>
+        </div>
+
+        <form id="entryForm" class="space-y-4" novalidate>
+          <input type="hidden" id="editingEntryId" />
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <button id="nameLabelToggleBtn" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold hover:text-indigo-600 dark:hover:text-indigo-400 transition cursor-pointer">
+                <span id="labelName">표제어</span>
+                <span class="text-rose-500">*</span>
+                <span id="aliasToggleBadge" class="px-1.5 py-0.5 rounded-md text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                  + 발음/별칭
+                </span>
+              </button>
+            </div>
+            <textarea id="entryName" rows="1" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+
+            <div id="aliasInputWrap" class="hidden mt-2 rounded-xl border border-indigo-200/80 dark:border-indigo-900/60 bg-indigo-50/40 dark:bg-indigo-950/20 p-2.5">
+              <label for="entryAliases" class="block text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 mb-1">
+                <span id="labelAliases">발음·별칭 (aliases)</span>
+              </label>
+              <textarea id="entryAliases" rows="1" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            </div>
+          </div>
+
+          <div>
+            <label for="entryPos" class="block text-xs font-semibold mb-1">
+              <span id="labelPos">품사</span> <span class="text-rose-500">*</span>
+            </label>
+            <select id="entryPos" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+
+          <div>
+            <label for="entryMeaning" class="block text-xs font-semibold mb-1">
+              <span id="labelMeaning">뜻풀이</span> <span class="text-rose-500">*</span>
+            </label>
+            <div class="wiki-editor-wrap rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus-within:ring-2 focus-within:ring-indigo-500">
+              <div id="entryMeaningBackdrop" class="wiki-backdrop" aria-hidden="true"></div>
+              <textarea id="entryMeaning" rows="3" required class="wiki-textarea w-full rounded-xl px-3.5 py-2.5 text-sm focus:outline-none"></textarea>
+            </div>
+            <p id="wikiHint" class="mt-1 text-[11px] text-slate-400">[ ] 안에 커서를 두면 사전 링크 자동완성 (\ 로 이스케이프)</p>
+          </div>
+
+          <div>
+            <label for="entryExample" class="block text-xs font-semibold mb-1">
+              <span id="labelExample">예문</span>
+            </label>
+            <div class="wiki-editor-wrap rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus-within:ring-2 focus-within:ring-indigo-500">
+              <div id="entryExampleBackdrop" class="wiki-backdrop" aria-hidden="true"></div>
+              <textarea id="entryExample" rows="2" class="wiki-textarea w-full rounded-xl px-3.5 py-2.5 text-sm focus:outline-none"></textarea>
+            </div>
+          </div>
+
+          <div>
+            <label for="entrySynonyms" class="block text-xs font-semibold mb-1">
+              <span id="labelSynonyms">유의어</span>
+            </label>
+            <textarea id="entrySynonyms" rows="1" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+
+          <div>
+            <label for="entryCaveats" class="block text-xs font-semibold mb-1">
+              <span id="labelCaveats">주의사항·예외 (caveats)</span>
+            </label>
+            <div class="wiki-editor-wrap rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus-within:ring-2 focus-within:ring-indigo-500">
+              <div id="entryCaveatsBackdrop" class="wiki-backdrop" aria-hidden="true"></div>
+              <textarea id="entryCaveats" rows="2" class="wiki-textarea w-full rounded-xl px-3.5 py-2.5 text-sm focus:outline-none"></textarea>
+            </div>
+          </div>
+
+          <button id="submitEntryBtn" type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-sm transition">
+            저장 및 추가
+          </button>
+        </form>
+      </section>
+
+      <!-- Entries List -->
+      <section class="lg:col-span-7 space-y-4">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <h2 id="entriesHeading" class="text-base font-bold">등록 항목</h2>
+            <span id="entryCountBadge" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300">0</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 flex-1 sm:flex-initial justify-end">
+            <input id="searchInput" type="search" class="w-full sm:w-56 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 select-none">
+              <input id="searchAllPages" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <span id="searchAllPagesLabel">전체 페이지 검색</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="entriesList" class="space-y-3"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Export Modal -->
+  <div id="exportModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="exportModalTitle" class="text-lg font-bold">내보내기</h3>
+        <button id="closeExportModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4 text-sm">
+        <label class="inline-flex items-center gap-2 cursor-pointer">
+          <input type="radio" name="exportScope" value="all" checked class="text-indigo-600" />
+          <span id="scopeAllLabel">전체 페이지</span>
+        </label>
+        <label class="inline-flex items-center gap-2 cursor-pointer">
+          <input type="radio" name="exportScope" value="current" class="text-indigo-600" />
+          <span id="scopeCurrentLabel">현재 페이지만</span>
+        </label>
+      </div>
+
+      <textarea id="exportOutput" rows="16" readonly class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-3 font-mono text-xs focus:outline-none"></textarea>
+
+      <div class="flex flex-wrap justify-end gap-2">
+        <button id="copyExportBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+          복사
+        </button>
+        <button id="downloadExportBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-500 transition">
+          다운로드
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Modal -->
+  <div id="importModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="importModalTitle" class="text-lg font-bold">JSON / XML 가져오기</h3>
+        <button id="closeImportModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+      </div>
+
+      <div>
+        <label id="importFileLabel" for="importFileInput" class="block text-xs font-semibold mb-1.5">파일에서 불러오기 (.json / .xml)</label>
+        <input id="importFileInput" type="file" accept=".json,.xml,application/json,text/xml,application/xhtml+xml" class="block w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+      </div>
+
+      <div>
+        <label id="importTextLabel" for="importTextarea" class="block text-xs font-semibold mb-1.5">또는 직접 붙여넣기</label>
+        <textarea id="importTextarea" rows="10" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-3 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <label class="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+          <input id="importMergeCheckbox" type="checkbox" checked class="rounded border-slate-300 text-indigo-600" />
+          <span id="importMergeLabel">기존 페이지에 병합 (끄면 덮어쓰기)</span>
+        </label>
+        <div class="flex gap-2">
+          <button id="cancelImportBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold">취소</button>
+          <button id="executeImportBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-500">가져오기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rename Modal -->
+  <div id="renameModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
+      <h3 id="renameModalTitle" class="text-lg font-bold">페이지 이름 변경</h3>
+      <input id="renameInput" type="text" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <div class="flex justify-end gap-2">
+        <button id="cancelRenameBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold">취소</button>
+        <button id="confirmRenameBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-500">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'dictionary_maker_ko_zh_v1';
+    const WIKI_FIELD_IDS = ['entryMeaning', 'entryExample', 'entryCaveats'];
+
+    const POS_OPTIONS = [
+      { ko: '명사', zh: '名词' },
+      { ko: '동사', zh: '动词' },
+      { ko: '형용사', zh: '形容词' },
+      { ko: '부사', zh: '副词' },
+      { ko: '조사', zh: '助词' },
+      { ko: '관형사', zh: '限定词' },
+      { ko: '감탄사', zh: '感叹词' },
+      { ko: '대명사', zh: '代词' },
+      { ko: '접속사', zh: '连词' },
+      { ko: '접두사', zh: '前缀' },
+      { ko: '접미사', zh: '后缀' },
+      { ko: '고유명사', zh: '专有名词' },
+      { ko: '성어·사자성어', zh: '成语' },
+      { ko: '관용구', zh: '惯用语' },
+      { ko: '속담', zh: '谚语' },
+      { ko: '약어', zh: '缩写' },
+      { ko: '신조어·속어', zh: '网络用语·俚语' },
+      { ko: '전문용어', zh: '专业术语' },
+      { ko: '기호', zh: '符号' }
+    ];
+
+    const I18N = {
+      korean: {
+        appTitle: '사전 메이커',
+        appSubtitle: 'JSON / XML 지원 · 다중 페이지 사전 제작',
+        pagesLabel: '페이지',
+        reorderHint: '드래그 또는 화살표로 순서 변경',
+        addPage: '+ 페이지 추가',
+        renamePage: '이름 변경',
+        deletePage: '페이지 삭제',
+        formTitleAdd: '항목 추가',
+        formTitleEdit: '항목 수정',
+        resetForm: '초기화',
+        labelName: '표제어',
+        aliasToggleBadge: '+ 발음/별칭',
+        labelAliases: '발음·별칭 (aliases)',
+        labelPos: '품사',
+        labelMeaning: '뜻풀이',
+        labelExample: '예문',
+        labelSynonyms: '유의어',
+        labelCaveats: '주의사항·예외 (caveats)',
+        wikiHint: '[ ] 안에 커서를 두면 사전 링크 자동완성 (\\ 로 이스케이프)',
+        submitAdd: '저장 및 추가',
+        submitEdit: '수정 저장',
+        entriesHeading: '등록 항목',
+        searchPlaceholder: '글자별 검색 (빨간색 강조)...',
+        searchAllPagesLabel: '전체 페이지 검색',
+        importBtn: '가져오기 (JSON/XML)',
+        exportJsonBtn: 'JSON 내보내기',
+        exportXmlBtn: 'XML 내보내기',
+        exportModalTitleJson: 'JSON 내보내기',
+        exportModalTitleXml: 'XML 내보내기',
+        scopeAllLabel: '전체 페이지',
+        scopeCurrentLabel: '현재 페이지만',
+        copyBtn: '복사',
+        copied: '복사했습니다.',
+        copyFailed: '복사에 실패했습니다.',
+        downloadBtn: '다운로드',
+        importModalTitle: 'JSON / XML 가져오기',
+        importFileLabel: '파일에서 불러오기 (.json / .xml)',
+        importTextLabel: '또는 직접 붙여넣기',
+        importMergeLabel: '기존 페이지에 병합 (끄면 덮어쓰기)',
+        cancelBtn: '취소',
+        executeImportBtn: '가져오기',
+        renameModalTitle: '페이지 이름 변경',
+        saveBtn: '저장',
+        requiredError: '표제어·품사·뜻풀이는 필수입니다.',
+        entryAdded: '항목을 추가했습니다.',
+        entryUpdated: '항목을 수정했습니다.',
+        entryDeleted: '항목을 삭제했습니다.',
+        importSuccess: '가져오기를 완료했습니다.',
+        importError: 'JSON / XML 파싱에 실패했습니다.',
+        editBtn: '수정',
+        deleteBtn: '삭제',
+        emptyEntries: '아직 항목이 없습니다. 왼쪽 폼에서 추가하세요.',
+        posPlaceholder: '-- 품사 선택 --',
+        aliasesPlaceholder: '예: ㅍㄱㄹㅁ, 로마자 (선택 · 쉼표 구분)',
+        namePlaceholder: '예: 프로그래밍 / 计算机',
+        meaningPlaceholder: '뜻을 입력하세요 (예: [컴퓨터] 참고)',
+        examplePlaceholder: '예문을 입력하세요',
+        synonymsPlaceholder: '쉼표로 구분하여 입력',
+        caveatsPlaceholder: '사용 시 주의사항이나 예외 (선택)',
+        cannotDeleteLastPage: '마지막 1페이지는 삭제할 수 없습니다.',
+        pageAdded: '페이지를 추가했습니다.',
+        pageRenamed: '페이지 이름을 변경했습니다.',
+        pageDeleted: '페이지를 삭제했습니다.',
+        linkNotFound: '해당 사전 항목을 찾을 수 없습니다.',
+        noCandidates: '일치하는 항목이 없습니다'
+      },
+      chinese: {
+        appTitle: '词典制作器',
+        appSubtitle: '支持 JSON / XML · 多页词典构建',
+        pagesLabel: '页面',
+        reorderHint: '拖拽或使用箭头调整顺序',
+        addPage: '+ 添加页面',
+        renamePage: '重命名',
+        deletePage: '删除页面',
+        formTitleAdd: '添加词条',
+        formTitleEdit: '编辑词条',
+        resetForm: '清空',
+        labelName: '词头',
+        aliasToggleBadge: '+ 拼音/别名',
+        labelAliases: '拼音·别名 (aliases)',
+        labelPos: '词性',
+        labelMeaning: '释义',
+        labelExample: '例句',
+        labelSynonyms: '近义词',
+        labelCaveats: '注意事项·例外 (caveats)',
+        wikiHint: '将光标放在 [ ] 内可自动补全词典链接（用 \\ 转义）',
+        submitAdd: '保存并添加',
+        submitEdit: '保存修改',
+        entriesHeading: '已录词条',
+        searchPlaceholder: '逐字检索（红色高亮）...',
+        searchAllPagesLabel: '搜索全部页面',
+        importBtn: '导入 (JSON/XML)',
+        exportJsonBtn: '导出 JSON',
+        exportXmlBtn: '导出 XML',
+        exportModalTitleJson: '导出 JSON',
+        exportModalTitleXml: '导出 XML',
+        scopeAllLabel: '全部页面',
+        scopeCurrentLabel: '仅当前页面',
+        copyBtn: '复制',
+        copied: '已复制。',
+        copyFailed: '复制失败。',
+        downloadBtn: '下载',
+        importModalTitle: '导入 JSON / XML',
+        importFileLabel: '从文件导入 (.json / .xml)',
+        importTextLabel: '或直接粘贴',
+        importMergeLabel: '合并到现有页面（取消勾选则覆盖）',
+        cancelBtn: '取消',
+        executeImportBtn: '导入',
+        renameModalTitle: '重命名页面',
+        saveBtn: '保存',
+        requiredError: '词头、词性和释义为必填项。',
+        entryAdded: '已添加词条。',
+        entryUpdated: '已更新词条。',
+        entryDeleted: '已删除词条。',
+        importSuccess: '导入完成。',
+        importError: 'JSON / XML 解析失败。',
+        editBtn: '编辑',
+        deleteBtn: '删除',
+        emptyEntries: '还没有词条，请从左侧表单添加。',
+        posPlaceholder: '-- 选择词性 --',
+        aliasesPlaceholder: '可选，逗号分隔（如 pinyin, 别名）',
+        namePlaceholder: '例：计算机 / 프로그래밍',
+        meaningPlaceholder: '输入释义（例：参见 [编程]）',
+        examplePlaceholder: '输入例句',
+        synonymsPlaceholder: '用逗号分隔输入',
+        caveatsPlaceholder: '使用注意事项或例外（可选）',
+        cannotDeleteLastPage: '无法删除最后一个页面。',
+        pageAdded: '已添加页面。',
+        pageRenamed: '已重命名页面。',
+        pageDeleted: '已删除页面。',
+        linkNotFound: '未找到对应的词典词条。',
+        noCandidates: '没有匹配的词条'
+      }
+    };
+
+    function normalizeText(str) {
+      return String(str || '').normalize('NFKC').toLowerCase();
+    }
+
+    function createSampleState() {
+      return {
+        mode: 'korean',
+        activePageId: 'page-core',
+        pages: [
+          {
+            id: 'page-core',
+            name: '기본 어휘',
+            entries: [
+              {
+                id: 'entry-programming',
+                name: '프로그래밍',
+                aliases: ['programming', '컴퓨터 프로그래밍'],
+                pos: '명사',
+                meaning: '컴퓨터에 지시를 내리기 위한 절차나 코드를 작성하는 일. [알고리즘]과 함께 쓰인다.',
+                example: '매일 조금씩 프로그래밍을 연습한다.',
+                synonyms: ['코딩'],
+                caveats: ['\\[테스트\\]처럼 쓰면 이스케이프된다.']
+              }
+            ]
+          },
+          {
+            id: 'page-idioms',
+            name: '성어·관용구',
+            entries: [
+              {
+                id: 'entry-algorithm',
+                name: '알고리즘',
+                aliases: ['algorithm'],
+                pos: '명사',
+                meaning: '문제를 해결하기 위한 명확하고 유한한 단계별 절차.',
+                example: '정렬 알고리즘의 시간 복잡도를 비교했다.',
+                synonyms: ['연산 절차'],
+                caveats: []
+              }
+            ]
+          }
+        ]
+      };
+    }
+
+    function parseCsv(val) {
+      return String(val || '')
+        .split(/[,，]/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    function normalizeStringArray(val) {
+      if (Array.isArray(val)) {
+        return val.flatMap((item) => parseCsv(String(item ?? '')));
+      }
+      return parseCsv(String(val ?? ''));
+    }
+
+    let state = loadState();
+    let exportFormat = 'json';
+    let draggedPageId = null;
+    let draggedEntryId = null;
+    let activeWikiContext = null;
+    let pendingScrollEntryId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createSampleState();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.pages) || parsed.pages.length === 0) return createSampleState();
+        parsed.pages.forEach((p) => {
+          p.entries = Array.isArray(p.entries) ? p.entries : [];
+          p.entries.forEach((e) => {
+            e.aliases = normalizeStringArray(e.aliases);
+            e.synonyms = normalizeStringArray(e.synonyms);
+            e.caveats = normalizeStringArray(e.caveats);
+          });
+        });
+        if (!parsed.pages.some((p) => p.id === parsed.activePageId)) {
+          parsed.activePageId = parsed.pages[0].id;
+        }
+        return {
+          mode: parsed.mode === 'chinese' ? 'chinese' : 'korean',
+          activePageId: parsed.activePageId,
+          pages: parsed.pages
+        };
+      } catch {
+        return createSampleState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function t(key) {
+      return I18N[state.mode][key] || key;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function setAliasInputOpen(open) {
+      document.getElementById('aliasInputWrap').classList.toggle('hidden', !open);
+    }
+
+    function getActivePage() {
+      return state.pages.find((p) => p.id === state.activePageId) || state.pages[0];
+    }
+
+    function getAllEntriesWithPage() {
+      return state.pages.flatMap((page) =>
+        (page.entries || []).map((entry) => ({ page, entry }))
+      );
+    }
+
+    function findEntryByTarget(targetName) {
+      const q = normalizeText(targetName).trim();
+      if (!q) return null;
+      const all = getAllEntriesWithPage();
+      return (
+        all.find(({ entry }) => normalizeText(entry.name).trim() === q) ||
+        all.find(({ entry }) => (entry.aliases || []).some((a) => normalizeText(a).trim() === q)) ||
+        all.find(({ entry }) => normalizeText(entry.name).includes(q)) ||
+        all.find(({ entry }) => (entry.aliases || []).some((a) => normalizeText(a).includes(q))) ||
+        null
+      );
+    }
+
+    function highlightAndScrollToEntry(entryId) {
+      const card = document.querySelector(`[data-entry-id="${CSS.escape(entryId)}"]`);
+      if (!card) return;
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card.classList.add('ring-2', 'ring-indigo-500', 'bg-indigo-50/50', 'dark:bg-indigo-950/40');
+      setTimeout(() => {
+        card.classList.remove('ring-2', 'ring-indigo-500', 'bg-indigo-50/50', 'dark:bg-indigo-950/40');
+      }, 1600);
+    }
+
+    function navigateToEntryTarget(targetName) {
+      const found = findEntryByTarget(targetName);
+      if (!found) {
+        showToast(t('linkNotFound'));
+        return;
+      }
+      if (found.page.id === state.activePageId) {
+        highlightAndScrollToEntry(found.entry.id);
+        return;
+      }
+      state.activePageId = found.page.id;
+      saveState();
+      pendingScrollEntryId = found.entry.id;
+      renderPages();
+      renderEntries();
+    }
+
+    function isEscapedAt(text, index) {
+      let backslashes = 0;
+      for (let i = index - 1; i >= 0 && text[i] === '\\'; i--) {
+        backslashes++;
+      }
+      return backslashes % 2 === 1;
+    }
+
+    function unescapeBrackets(text) {
+      let out = '';
+      for (let i = 0; i < text.length; i++) {
+        if (text[i] === '\\' && i + 1 < text.length && (text[i + 1] === '[' || text[i + 1] === ']' || text[i + 1] === '\\')) {
+          out += text[i + 1];
+          i++;
+        } else {
+          out += text[i];
+        }
+      }
+      return out;
+    }
+
+    function updateEditorWikiBackdrop(textarea) {
+      const backdrop = document.getElementById(`${textarea.id}Backdrop`);
+      if (!backdrop) return;
+      const src = textarea.value || '';
+      backdrop.innerHTML = '';
+
+      let cursor = 0;
+      while (cursor < src.length) {
+        const openIdx = src.indexOf('[', cursor);
+        if (openIdx === -1) {
+          backdrop.appendChild(document.createTextNode(src.slice(cursor)));
+          break;
+        }
+
+        if (isEscapedAt(src, openIdx)) {
+          backdrop.appendChild(document.createTextNode(src.slice(cursor, openIdx + 1)));
+          cursor = openIdx + 1;
+          continue;
+        }
+
+        let closeIdx = -1;
+        for (let i = openIdx + 1; i < src.length; i++) {
+          if (src[i] === ']' && !isEscapedAt(src, i)) {
+            closeIdx = i;
+            break;
+          }
+        }
+
+        if (closeIdx === -1) {
+          backdrop.appendChild(document.createTextNode(src.slice(cursor)));
+          break;
+        }
+
+        if (openIdx > cursor) {
+          backdrop.appendChild(document.createTextNode(src.slice(cursor, openIdx)));
+        }
+
+        const span = document.createElement('span');
+        span.className = 'wiki-bracket-blue';
+        span.textContent = src.slice(openIdx, closeIdx + 1);
+        backdrop.appendChild(span);
+
+        cursor = closeIdx + 1;
+      }
+
+      backdrop.scrollTop = textarea.scrollTop;
+      backdrop.scrollLeft = textarea.scrollLeft;
+    }
+
+    function syncAllWikiBackdrops() {
+      WIKI_FIELD_IDS.forEach((id) => {
+        const ta = document.getElementById(id);
+        if (ta) updateEditorWikiBackdrop(ta);
+      });
+    }
+
+    function getSearchChars(query) {
+      const q = normalizeText(query);
+      if (!q) return [];
+      return Array.from(new Set(Array.from(q).filter((ch) => !/\s/.test(ch))));
+    }
+
+    function appendHighlightedText(container, text, query) {
+      const str = String(text ?? '');
+      const chars = getSearchChars(query);
+      if (chars.length === 0) {
+        container.appendChild(document.createTextNode(str));
+        return;
+      }
+
+      const charSet = new Set(chars);
+      let buffer = '';
+      let isBufMatch = false;
+
+      const flush = () => {
+        if (!buffer) return;
+        if (isBufMatch) {
+          const mark = document.createElement('mark');
+          mark.className = 'bg-rose-100/80 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 font-semibold rounded px-0.5';
+          mark.textContent = buffer;
+          container.appendChild(mark);
+        } else {
+          container.appendChild(document.createTextNode(buffer));
+        }
+        buffer = '';
+      };
+
+      for (const ch of Array.from(str)) {
+        const hit = charSet.has(normalizeText(ch));
+        if (hit !== isBufMatch) {
+          flush();
+          isBufMatch = hit;
+        }
+        buffer += ch;
+      }
+      flush();
+    }
+
+    function appendWikiFormattedText(container, text, searchQuery = '') {
+      const src = String(text ?? '');
+      let cursor = 0;
+
+      while (cursor < src.length) {
+        const openIdx = src.indexOf('[', cursor);
+        if (openIdx === -1) {
+          appendHighlightedText(container, unescapeBrackets(src.slice(cursor)), searchQuery);
+          break;
+        }
+
+        if (isEscapedAt(src, openIdx)) {
+          appendHighlightedText(container, unescapeBrackets(src.slice(cursor, openIdx + 1)), searchQuery);
+          cursor = openIdx + 1;
+          continue;
+        }
+
+        let closeIdx = -1;
+        for (let i = openIdx + 1; i < src.length; i++) {
+          if (src[i] === ']' && !isEscapedAt(src, i)) {
+            closeIdx = i;
+            break;
+          }
+        }
+
+        if (closeIdx === -1) {
+          appendHighlightedText(container, unescapeBrackets(src.slice(cursor)), searchQuery);
+          break;
+        }
+
+        if (openIdx > cursor) {
+          appendHighlightedText(container, unescapeBrackets(src.slice(cursor, openIdx)), searchQuery);
+        }
+
+        const inner = unescapeBrackets(src.slice(openIdx + 1, closeIdx)).trim();
+        if (inner) {
+          const found = findEntryByTarget(inner);
+          const linkBtn = document.createElement('button');
+          linkBtn.type = 'button';
+          linkBtn.className = found
+            ? 'inline underline decoration-indigo-500/80 underline-offset-2 font-semibold text-indigo-600 dark:text-indigo-300 hover:text-indigo-500 cursor-pointer'
+            : 'inline underline decoration-rose-400/80 underline-offset-2 text-rose-600 dark:text-rose-400 hover:text-rose-500 cursor-pointer';
+          appendHighlightedText(linkBtn, inner, searchQuery);
+          linkBtn.title = found ? `${found.page.name} / ${found.entry.name}` : t('linkNotFound');
+          linkBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            navigateToEntryTarget(inner);
+          });
+          container.appendChild(linkBtn);
+        } else {
+          appendHighlightedText(container, '[]', searchQuery);
+        }
+
+        cursor = closeIdx + 1;
+      }
+    }
+
+    function findBracketContext(textarea) {
+      const val = textarea.value;
+      const pos = textarea.selectionStart ?? 0;
+      if (pos !== (textarea.selectionEnd ?? 0)) return null;
+
+      let openIdx = -1;
+      for (let i = pos - 1; i >= 0; i--) {
+        if (val[i] === ']' && !isEscapedAt(val, i)) return null;
+        if (val[i] === '[' && !isEscapedAt(val, i)) {
+          openIdx = i;
+          break;
+        }
+      }
+      if (openIdx === -1) return null;
+
+      let closeIdx = -1;
+      for (let i = pos; i < val.length; i++) {
+        if (val[i] === '[' && !isEscapedAt(val, i)) break;
+        if (val[i] === ']' && !isEscapedAt(val, i)) {
+          closeIdx = i;
+          break;
+        }
+      }
+
+      const query = val.slice(openIdx + 1, pos);
+      if (query.includes('\n')) return null;
+
+      return { textarea, openIdx, closeIdx, pos, query };
+    }
+
+    function hideWikiPopover() {
+      const pop = document.getElementById('wikiSuggestPopover');
+      pop.classList.add('hidden');
+      pop.innerHTML = '';
+      activeWikiContext = null;
+    }
+
+    function updateWikiPopover(textarea) {
+      const ctx = findBracketContext(textarea);
+      if (!ctx) {
+        hideWikiPopover();
+        return;
+      }
+
+      const q = normalizeText(ctx.query).trim();
+      const candidates = getAllEntriesWithPage().filter(({ page, entry }) => {
+        if (!q) return true;
+        return normalizeText([entry.name, page.name, ...(entry.aliases || [])].join(' ')).includes(q);
+      });
+
+      const pop = document.getElementById('wikiSuggestPopover');
+      pop.innerHTML = '';
+
+      if (candidates.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'px-3 py-2 text-xs text-slate-400';
+        empty.textContent = t('noCandidates');
+        pop.appendChild(empty);
+      } else {
+        candidates.slice(0, 30).forEach(({ page, entry }) => {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'w-full text-left px-3 py-2 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950/60 flex items-center justify-between gap-2 text-xs';
+
+          const left = document.createElement('div');
+          left.className = 'min-w-0';
+          const nameSpan = document.createElement('div');
+          nameSpan.className = 'font-bold text-slate-800 dark:text-slate-100 truncate';
+          nameSpan.textContent = entry.name;
+          left.appendChild(nameSpan);
+          if (entry.aliases?.length) {
+            const aliasSpan = document.createElement('div');
+            aliasSpan.className = 'text-[11px] text-slate-400 truncate';
+            aliasSpan.textContent = entry.aliases.join(', ');
+            left.appendChild(aliasSpan);
+          }
+
+          const pageBadge = document.createElement('span');
+          pageBadge.className = 'shrink-0 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] text-slate-500 dark:text-slate-300';
+          pageBadge.textContent = page.name;
+
+          item.appendChild(left);
+          item.appendChild(pageBadge);
+
+          item.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            applyWikiSuggestion(ctx, entry.name);
+          });
+
+          pop.appendChild(item);
+        });
+      }
+
+      const rect = textarea.getBoundingClientRect();
+      const width = Math.min(320, Math.max(240, rect.width));
+      const left = Math.min(window.innerWidth - width - 12, Math.max(12, rect.left));
+      const top = Math.min(window.innerHeight - 280, rect.bottom + 6);
+
+      pop.style.width = `${width}px`;
+      pop.style.left = `${left}px`;
+      pop.style.top = `${Math.max(12, top)}px`;
+      pop.classList.remove('hidden');
+      activeWikiContext = ctx;
+    }
+
+    function applyWikiSuggestion(ctx, entryName) {
+      const { textarea, openIdx, closeIdx, pos } = ctx;
+      const val = textarea.value;
+      const endIdx = closeIdx !== -1 ? closeIdx + 1 : pos;
+      const inserted = `[${entryName}]`;
+      textarea.value = val.slice(0, openIdx) + inserted + val.slice(endIdx);
+      updateEditorWikiBackdrop(textarea);
+      const nextCaret = openIdx + inserted.length;
+      textarea.focus();
+      textarea.setSelectionRange(nextCaret, nextCaret);
+      hideWikiPopover();
+    }
+
+    function escapeXml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    function getExportScope() {
+      const checked = document.querySelector('input[name="exportScope"]:checked');
+      return checked ? checked.value : 'all';
+    }
+
+    function getExportPages() {
+      const scope = getExportScope();
+      const pages = scope === 'current' ? [getActivePage()] : state.pages;
+      return pages.map((page) => ({
+        id: page.id,
+        name: page.name,
+        entries: page.entries.map((entry) => ({
+          id: entry.id,
+          name: entry.name,
+          aliases: [...(entry.aliases || [])],
+          pos: entry.pos,
+          meaning: entry.meaning,
+          example: entry.example || '',
+          synonyms: [...(entry.synonyms || [])],
+          caveats: [...(entry.caveats || [])]
+        }))
+      }));
+    }
+
+    function buildJsonExport() {
+      return JSON.stringify(
+        {
+          mode: state.mode,
+          pages: getExportPages()
+        },
+        null,
+        2
+      );
+    }
+
+    function buildXmlExport() {
+      const pages = getExportPages();
+      const pageXml = pages
+        .map((page) => {
+          const entriesXml = page.entries
+            .map((e) => {
+              const aliasesXml = (e.aliases || []).map((a) => `          <alias>${escapeXml(a)}</alias>`).join('\n');
+              const synXml = (e.synonyms || []).map((s) => `          <synonym>${escapeXml(s)}</synonym>`).join('\n');
+              const cavXml = (e.caveats || []).map((c) => `          <caveat>${escapeXml(c)}</caveat>`).join('\n');
+              return [
+                `      <entry id="${escapeXml(e.id)}">`,
+                `        <name>${escapeXml(e.name)}</name>`,
+                `        <aliases>\n${aliasesXml}\n        </aliases>`,
+                `        <pos>${escapeXml(e.pos)}</pos>`,
+                `        <meaning>${escapeXml(e.meaning)}</meaning>`,
+                `        <example>${escapeXml(e.example || '')}</example>`,
+                `        <synonyms>\n${synXml}\n        </synonyms>`,
+                `        <caveats>\n${cavXml}\n        </caveats>`,
+                `      </entry>`
+              ].join('\n');
+            })
+            .join('\n');
+          return `    <page id="${escapeXml(page.id)}" name="${escapeXml(page.name)}">\n${entriesXml}\n    </page>`;
+        })
+        .join('\n');
+      return `<?xml version="1.0" encoding="UTF-8"?>\n<dictionary mode="${escapeXml(state.mode)}">\n${pageXml}\n</dictionary>`;
+    }
+
+    function renderExportModal() {
+      const isJson = exportFormat === 'json';
+      document.getElementById('exportModalTitle').textContent = isJson ? t('exportModalTitleJson') : t('exportModalTitleXml');
+      document.getElementById('exportOutput').value = isJson ? buildJsonExport() : buildXmlExport();
+    }
+
+    function renderEntries() {
+      const q = document.getElementById('searchInput').value.trim();
+      const searchChars = getSearchChars(q);
+      const searchAll = document.getElementById('searchAllPages').checked;
+      const activePage = getActivePage();
+
+      const pool = searchAll
+        ? state.pages.flatMap((p) => p.entries.map((e) => ({ page: p, entry: e })))
+        : activePage.entries.map((e) => ({ page: activePage, entry: e }));
+
+      const filtered = searchChars.length > 0
+        ? pool.filter(({ entry }) => {
+            const hay = normalizeText([
+              entry.name,
+              entry.meaning,
+              entry.example,
+              entry.pos,
+              ...(entry.aliases || []),
+              ...(entry.synonyms || []),
+              ...(entry.caveats || [])
+            ].join(' '));
+            return searchChars.every((ch) => hay.includes(ch));
+          })
+        : pool;
+
+      document.getElementById('entryCountBadge').textContent = String(filtered.length);
+      const list = document.getElementById('entriesList');
+      list.innerHTML = '';
+
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center text-sm text-slate-400';
+        empty.textContent = t('emptyEntries');
+        list.appendChild(empty);
+        return;
+      }
+
+      const canReorder = searchChars.length === 0 && !searchAll;
+
+      filtered.forEach(({ page, entry }) => {
+        const card = document.createElement('article');
+        card.draggable = canReorder;
+        card.dataset.entryId = entry.id;
+        card.className = 'rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-2.5 transition';
+
+        if (canReorder) {
+          card.addEventListener('dragstart', () => { draggedEntryId = entry.id; });
+          card.addEventListener('dragover', (e) => e.preventDefault());
+          card.addEventListener('drop', (e) => {
+            e.preventDefault();
+            if (!draggedEntryId || draggedEntryId === entry.id) return;
+            const entries = page.entries;
+            const from = entries.findIndex((x) => x.id === draggedEntryId);
+            const to = entries.findIndex((x) => x.id === entry.id);
+            if (from < 0 || to < 0) return;
+            const [moved] = entries.splice(from, 1);
+            entries.splice(to, 0, moved);
+            saveState();
+            renderEntries();
+          });
+        }
+
+        const top = document.createElement('div');
+        top.className = 'flex flex-wrap items-start justify-between gap-2';
+
+        const titleWrap = document.createElement('div');
+        titleWrap.className = 'flex flex-wrap items-center gap-2';
+
+        const nameEl = document.createElement('h3');
+        nameEl.className = 'text-base font-bold whitespace-pre-line';
+        appendWikiFormattedText(nameEl, entry.name, q);
+        titleWrap.appendChild(nameEl);
+
+        const posObj = POS_OPTIONS.find((p) => p.ko === entry.pos || p.zh === entry.pos);
+        const posBadge = document.createElement('span');
+        posBadge.className = 'px-2 py-0.5 text-xs font-semibold rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300';
+        posBadge.textContent = posObj ? (state.mode === 'chinese' ? posObj.zh : posObj.ko) : entry.pos;
+        titleWrap.appendChild(posBadge);
+
+        if (searchAll) {
+          const pBadge = document.createElement('span');
+          pBadge.className = 'px-2 py-0.5 text-xs rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+          pBadge.textContent = page.name;
+          titleWrap.appendChild(pBadge);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'flex items-center gap-1';
+
+        if (canReorder) {
+          const realIdx = page.entries.findIndex((x) => x.id === entry.id);
+
+          const upBtn = document.createElement('button');
+          upBtn.type = 'button';
+          upBtn.className = 'px-2 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-30';
+          upBtn.textContent = '↑';
+          upBtn.disabled = realIdx <= 0;
+          upBtn.addEventListener('click', () => {
+            if (realIdx <= 0) return;
+            [page.entries[realIdx - 1], page.entries[realIdx]] = [page.entries[realIdx], page.entries[realIdx - 1]];
+            saveState();
+            renderEntries();
+          });
+
+          const downBtn = document.createElement('button');
+          downBtn.type = 'button';
+          downBtn.className = 'px-2 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-30';
+          downBtn.textContent = '↓';
+          downBtn.disabled = realIdx < 0 || realIdx >= page.entries.length - 1;
+          downBtn.addEventListener('click', () => {
+            if (realIdx < 0 || realIdx >= page.entries.length - 1) return;
+            [page.entries[realIdx + 1], page.entries[realIdx]] = [page.entries[realIdx], page.entries[realIdx + 1]];
+            saveState();
+            renderEntries();
+          });
+
+          actions.appendChild(upBtn);
+          actions.appendChild(downBtn);
+        }
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800';
+        editBtn.textContent = t('editBtn');
+        editBtn.addEventListener('click', () => startEditEntry(page.id, entry.id));
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-lg border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50';
+        delBtn.textContent = t('deleteBtn');
+        delBtn.addEventListener('click', () => {
+          page.entries = page.entries.filter((e) => e.id !== entry.id);
+          saveState();
+          renderPages();
+          renderEntries();
+          applyI18n();
+          showToast(t('entryDeleted'));
+        });
+
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+
+        top.appendChild(titleWrap);
+        top.appendChild(actions);
+        card.appendChild(top);
+
+        if (entry.aliases && entry.aliases.length > 0) {
+          const al = document.createElement('p');
+          al.className = 'text-xs whitespace-pre-line text-slate-500 dark:text-slate-400';
+          al.append(`${t('labelAliases')}: `);
+          appendHighlightedText(al, entry.aliases.join(', '), q);
+          card.appendChild(al);
+        }
+
+        const meaningWrap = document.createElement('div');
+        meaningWrap.className = 'space-y-1';
+
+        const meaningLabel = document.createElement('p');
+        meaningLabel.className = 'text-[11px] font-semibold text-slate-400 dark:text-slate-500';
+        meaningLabel.textContent = t('labelMeaning');
+        meaningWrap.appendChild(meaningLabel);
+
+        const meaning = document.createElement('p');
+        meaning.className = 'text-sm leading-relaxed whitespace-pre-line';
+        appendWikiFormattedText(meaning, entry.meaning, q);
+        meaningWrap.appendChild(meaning);
+        card.appendChild(meaningWrap);
+
+        if (entry.example) {
+          const ex = document.createElement('p');
+          ex.className = 'text-xs italic whitespace-pre-line text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/70 rounded-lg px-3 py-2';
+          appendWikiFormattedText(ex, entry.example, q);
+          card.appendChild(ex);
+        }
+
+        if (entry.synonyms && entry.synonyms.length > 0) {
+          const synWrap = document.createElement('div');
+          synWrap.className = 'flex flex-wrap items-center gap-1.5';
+
+          const synLabel = document.createElement('span');
+          synLabel.className = 'text-xs text-slate-500 dark:text-slate-400 mr-0.5';
+          synLabel.textContent = `${t('labelSynonyms')}:`;
+          synWrap.appendChild(synLabel);
+
+          entry.synonyms.forEach((s) => {
+            const chip = document.createElement('span');
+            chip.className = 'inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 whitespace-pre-line';
+            appendWikiFormattedText(chip, s, q);
+            synWrap.appendChild(chip);
+          });
+
+          card.appendChild(synWrap);
+        }
+
+        if (entry.caveats && entry.caveats.length > 0) {
+          const cav = document.createElement('p');
+          cav.className = 'text-xs whitespace-pre-line text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 rounded-lg px-3 py-1.5';
+          cav.append(`${t('labelCaveats')}: `);
+          appendWikiFormattedText(cav, entry.caveats.join(' / '), q);
+          card.appendChild(cav);
+        }
+
+        list.appendChild(card);
+      });
+
+      if (pendingScrollEntryId) {
+        const targetId = pendingScrollEntryId;
+        pendingScrollEntryId = null;
+        requestAnimationFrame(() => highlightAndScrollToEntry(targetId));
+      }
+    }
+
+    function startEditEntry(pageId, entryId) {
+      const page = state.pages.find((p) => p.id === pageId);
+      const entry = page?.entries.find((e) => e.id === entryId);
+      if (!entry) return;
+      state.activePageId = page.id;
+      document.getElementById('editingEntryId').value = entry.id;
+      document.getElementById('entryName').value = entry.name || '';
+      const aliasStr = (entry.aliases || []).join(', ');
+      document.getElementById('entryAliases').value = aliasStr;
+      setAliasInputOpen(Boolean(aliasStr));
+      renderPosOptions(entry.pos || '');
+      document.getElementById('entryMeaning').value = entry.meaning || '';
+      document.getElementById('entryExample').value = entry.example || '';
+      document.getElementById('entrySynonyms').value = (entry.synonyms || []).join(', ');
+      document.getElementById('entryCaveats').value = (entry.caveats || []).join(', ');
+      syncAllWikiBackdrops();
+      applyI18n();
+      renderPages();
+      document.getElementById('entryName').focus();
+    }
+
+    function resetForm() {
+      hideWikiPopover();
+      document.getElementById('editingEntryId').value = '';
+      document.getElementById('entryForm').reset();
+      setAliasInputOpen(false);
+      renderPosOptions('');
+      syncAllWikiBackdrops();
+      applyI18n();
+    }
+
+    function renderPosOptions(selectedValue = '') {
+      const select = document.getElementById('entryPos');
+      if (!select) return;
+      const isZh = state.mode === 'chinese';
+      select.innerHTML = '';
+
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = t('posPlaceholder');
+      select.appendChild(placeholder);
+
+      POS_OPTIONS.forEach((opt) => {
+        const option = document.createElement('option');
+        option.value = isZh ? opt.zh : opt.ko;
+        option.textContent = isZh ? `${opt.zh} (${opt.ko})` : `${opt.ko} (${opt.zh})`;
+        if (selectedValue === opt.ko || selectedValue === opt.zh) {
+          option.selected = true;
+        }
+        select.appendChild(option);
+      });
+    }
+
+    function openExportModal(format) {
+      exportFormat = format === 'xml' ? 'xml' : 'json';
+      renderExportModal();
+      document.getElementById('exportModal').classList.remove('hidden');
+    }
+
+    function applyI18n() {
+      const isZh = state.mode === 'chinese';
+      document.documentElement.lang = isZh ? 'zh-CN' : 'ko';
+
+      document.getElementById('langKoBtn').className = isZh
+        ? 'px-3 py-1.5 text-xs font-semibold rounded-lg transition text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700'
+        : 'px-3 py-1.5 text-xs font-semibold rounded-lg transition bg-indigo-600 text-white';
+      document.getElementById('langZhBtn').className = isZh
+        ? 'px-3 py-1.5 text-xs font-semibold rounded-lg transition bg-indigo-600 text-white'
+        : 'px-3 py-1.5 text-xs font-semibold rounded-lg transition text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700';
+
+      document.getElementById('appTitle').textContent = t('appTitle');
+      document.getElementById('appSubtitle').textContent = t('appSubtitle');
+      document.getElementById('pagesLabel').textContent = t('pagesLabel');
+      document.getElementById('reorderHint').textContent = t('reorderHint');
+      document.getElementById('addPageBtn').textContent = t('addPage');
+      document.getElementById('renamePageBtn').textContent = t('renamePage');
+      document.getElementById('deletePageBtn').textContent = t('deletePage');
+      document.getElementById('openImportBtn').textContent = t('importBtn');
+      document.getElementById('exportJsonBtn').textContent = t('exportJsonBtn');
+      document.getElementById('exportXmlBtn').textContent = t('exportXmlBtn');
+
+      const isEditing = Boolean(document.getElementById('editingEntryId').value);
+      document.getElementById('formTitle').textContent = isEditing ? t('formTitleEdit') : t('formTitleAdd');
+      document.getElementById('submitEntryBtn').textContent = isEditing ? t('submitEdit') : t('submitAdd');
+      document.getElementById('resetFormBtn').textContent = t('resetForm');
+
+      document.getElementById('labelName').textContent = t('labelName');
+      document.getElementById('aliasToggleBadge').textContent = t('aliasToggleBadge');
+      document.getElementById('labelAliases').textContent = t('labelAliases');
+      document.getElementById('labelPos').textContent = t('labelPos');
+      document.getElementById('labelMeaning').textContent = t('labelMeaning');
+      document.getElementById('labelExample').textContent = t('labelExample');
+      document.getElementById('labelSynonyms').textContent = t('labelSynonyms');
+      document.getElementById('labelCaveats').textContent = t('labelCaveats');
+      document.getElementById('wikiHint').textContent = t('wikiHint');
+
+      document.getElementById('entryName').placeholder = t('namePlaceholder');
+      document.getElementById('entryAliases').placeholder = t('aliasesPlaceholder');
+      document.getElementById('entryMeaning').placeholder = t('meaningPlaceholder');
+      document.getElementById('entryExample').placeholder = t('examplePlaceholder');
+      document.getElementById('entrySynonyms').placeholder = t('synonymsPlaceholder');
+      document.getElementById('entryCaveats').placeholder = t('caveatsPlaceholder');
+
+      document.getElementById('entriesHeading').textContent = t('entriesHeading');
+      document.getElementById('searchInput').placeholder = t('searchPlaceholder');
+      document.getElementById('searchAllPagesLabel').textContent = t('searchAllPagesLabel');
+
+      document.getElementById('scopeAllLabel').textContent = t('scopeAllLabel');
+      document.getElementById('scopeCurrentLabel').textContent = t('scopeCurrentLabel');
+      document.getElementById('copyExportBtn').textContent = t('copyBtn');
+      document.getElementById('downloadExportBtn').textContent = t('downloadBtn');
+
+      document.getElementById('importModalTitle').textContent = t('importModalTitle');
+      document.getElementById('importFileLabel').textContent = t('importFileLabel');
+      document.getElementById('importTextLabel').textContent = t('importTextLabel');
+      document.getElementById('importMergeLabel').textContent = t('importMergeLabel');
+      document.getElementById('cancelImportBtn').textContent = t('cancelBtn');
+      document.getElementById('executeImportBtn').textContent = t('executeImportBtn');
+
+      document.getElementById('renameModalTitle').textContent = t('renameModalTitle');
+      document.getElementById('cancelRenameBtn').textContent = t('cancelBtn');
+      document.getElementById('confirmRenameBtn').textContent = t('saveBtn');
+
+      const currentPos = document.getElementById('entryPos').value;
+      renderPosOptions(currentPos);
+    }
+
+    function renderPages() {
+      const container = document.getElementById('pageTabs');
+      container.innerHTML = '';
+
+      state.pages.forEach((page, idx) => {
+        const isActive = page.id === state.activePageId;
+        const wrap = document.createElement('div');
+        wrap.draggable = true;
+        wrap.className = `inline-flex items-center gap-1 rounded-xl border px-2 py-1 text-xs font-semibold transition ${
+          isActive
+            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+            : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+        }`;
+
+        wrap.addEventListener('dragstart', () => { draggedPageId = page.id; });
+        wrap.addEventListener('dragover', (e) => e.preventDefault());
+        wrap.addEventListener('drop', (e) => {
+          e.preventDefault();
+          if (!draggedPageId || draggedPageId === page.id) return;
+          const from = state.pages.findIndex((p) => p.id === draggedPageId);
+          const to = state.pages.findIndex((p) => p.id === page.id);
+          if (from < 0 || to < 0) return;
+          const [moved] = state.pages.splice(from, 1);
+          state.pages.splice(to, 0, moved);
+          saveState();
+          renderPages();
+        });
+
+        const tabBtn = document.createElement('button');
+        tabBtn.type = 'button';
+        tabBtn.className = 'px-1.5 py-0.5 text-left';
+        tabBtn.textContent = `${page.name} (${page.entries.length})`;
+        tabBtn.addEventListener('click', () => {
+          state.activePageId = page.id;
+          saveState();
+          renderPages();
+          renderEntries();
+        });
+
+        const leftBtn = document.createElement('button');
+        leftBtn.type = 'button';
+        leftBtn.textContent = '←';
+        leftBtn.disabled = idx === 0;
+        leftBtn.className = 'px-1 opacity-75 hover:opacity-100 disabled:opacity-25';
+        leftBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          [state.pages[idx - 1], state.pages[idx]] = [state.pages[idx], state.pages[idx - 1]];
+          saveState();
+          renderPages();
+        });
+
+        const rightBtn = document.createElement('button');
+        rightBtn.type = 'button';
+        rightBtn.textContent = '→';
+        rightBtn.disabled = idx === state.pages.length - 1;
+        rightBtn.className = 'px-1 opacity-75 hover:opacity-100 disabled:opacity-25';
+        rightBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          [state.pages[idx + 1], state.pages[idx]] = [state.pages[idx], state.pages[idx + 1]];
+          saveState();
+          renderPages();
+        });
+
+        wrap.appendChild(tabBtn);
+        wrap.appendChild(leftBtn);
+        wrap.appendChild(rightBtn);
+        container.appendChild(wrap);
+      });
+    }
+
+    function parseImportedData(text) {
+      const trimmed = text.trim();
+      if (!trimmed) throw new Error('Empty');
+
+      if (trimmed.startsWith('<')) {
+        const doc = new DOMParser().parseFromString(trimmed, 'text/xml');
+        if (doc.querySelector('parsererror')) throw new Error('XML parse error');
+        const dictEl = doc.querySelector('dictionary');
+        const mode = dictEl?.getAttribute('mode') === 'chinese' ? 'chinese' : 'korean';
+        const pages = Array.from(doc.querySelectorAll('dictionary > page')).map((pEl, i) => ({
+          id: pEl.getAttribute('id') || `page-imp-${Date.now()}-${i}`,
+          name: pEl.getAttribute('name') || `Page ${i + 1}`,
+          entries: Array.from(pEl.querySelectorAll('entries > entry, entry')).map((eEl, j) => ({
+            id: eEl.getAttribute('id') || `entry-imp-${Date.now()}-${i}-${j}`,
+            name: eEl.querySelector('name')?.textContent ?? '',
+            aliases: Array.from(eEl.querySelectorAll('aliases > alias')).map((n) => n.textContent.trim()).filter(Boolean),
+            pos: eEl.querySelector('pos')?.textContent?.trim() || (mode === 'chinese' ? '名词' : '명사'),
+            meaning: eEl.querySelector('meaning')?.textContent ?? '',
+            example: eEl.querySelector('example')?.textContent ?? '',
+            synonyms: Array.from(eEl.querySelectorAll('synonyms > synonym')).map((n) => n.textContent.trim()).filter(Boolean),
+            caveats: Array.from(eEl.querySelectorAll('caveats > caveat')).map((n) => n.textContent.trim()).filter(Boolean)
+          }))
+        }));
+        return { mode, pages };
+      }
+
+      const data = JSON.parse(trimmed);
+      const rawPages = Array.isArray(data.pages) ? data.pages : Array.isArray(data) ? data : null;
+      if (!rawPages) throw new Error('Invalid JSON');
+      const mode = data.mode === 'chinese' ? 'chinese' : state.mode;
+      const pages = rawPages.map((p, i) => ({
+        id: p.id || `page-imp-${Date.now()}-${i}`,
+        name: p.name || `Page ${i + 1}`,
+        entries: (Array.isArray(p.entries) ? p.entries : []).map((e, j) => ({
+          id: e.id || `entry-imp-${Date.now()}-${i}-${j}`,
+          name: String(e.name ?? ''),
+          aliases: normalizeStringArray(e.aliases),
+          pos: e.pos || (mode === 'chinese' ? '名词' : '명사'),
+          meaning: String(e.meaning ?? ''),
+          example: String(e.example ?? ''),
+          synonyms: normalizeStringArray(e.synonyms),
+          caveats: normalizeStringArray(e.caveats)
+        }))
+      }));
+      return { mode, pages };
+    }
+
+    // Event bindings
+    document.getElementById('nameLabelToggleBtn').addEventListener('click', () => {
+      const wrap = document.getElementById('aliasInputWrap');
+      const willOpen = wrap.classList.contains('hidden');
+      setAliasInputOpen(willOpen);
+      if (willOpen) {
+        document.getElementById('entryAliases').focus();
+      }
+    });
+
+    WIKI_FIELD_IDS.forEach((id) => {
+      const ta = document.getElementById(id);
+      ta.addEventListener('input', () => {
+        updateEditorWikiBackdrop(ta);
+        updateWikiPopover(ta);
+      });
+      ta.addEventListener('scroll', () => updateEditorWikiBackdrop(ta));
+      ta.addEventListener('click', () => updateWikiPopover(ta));
+      ta.addEventListener('keyup', (e) => {
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) {
+          updateWikiPopover(ta);
+        }
+      });
+      ta.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') hideWikiPopover();
+      });
+      ta.addEventListener('blur', () => {
+        setTimeout(() => {
+          if (!document.getElementById('wikiSuggestPopover').matches(':hover')) {
+            hideWikiPopover();
+          }
+        }, 120);
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      const pop = document.getElementById('wikiSuggestPopover');
+      if (pop.classList.contains('hidden')) return;
+      if (pop.contains(e.target)) return;
+      if (WIKI_FIELD_IDS.some((id) => document.getElementById(id).contains(e.target))) return;
+      hideWikiPopover();
+    });
+
+    document.getElementById('langKoBtn').addEventListener('click', () => {
+      state.mode = 'korean';
+      saveState();
+      applyI18n();
+      renderEntries();
+    });
+
+    document.getElementById('langZhBtn').addEventListener('click', () => {
+      state.mode = 'chinese';
+      saveState();
+      applyI18n();
+      renderEntries();
+    });
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      syncAllWikiBackdrops();
+    });
+
+    document.getElementById('addPageBtn').addEventListener('click', () => {
+      const id = `page-${Date.now()}`;
+      const name = state.mode === 'chinese' ? `页面 ${state.pages.length + 1}` : `페이지 ${state.pages.length + 1}`;
+      state.pages.push({ id, name, entries: [] });
+      state.activePageId = id;
+      saveState();
+      renderPages();
+      renderEntries();
+      showToast(t('pageAdded'));
+    });
+
+    document.getElementById('renamePageBtn').addEventListener('click', () => {
+      document.getElementById('renameInput').value = getActivePage().name;
+      document.getElementById('renameModal').classList.remove('hidden');
+      document.getElementById('renameInput').focus();
+    });
+
+    document.getElementById('cancelRenameBtn').addEventListener('click', () => {
+      document.getElementById('renameModal').classList.add('hidden');
+    });
+
+    document.getElementById('confirmRenameBtn').addEventListener('click', () => {
+      const val = document.getElementById('renameInput').value.trim();
+      if (!val) return;
+      getActivePage().name = val;
+      saveState();
+      renderPages();
+      document.getElementById('renameModal').classList.add('hidden');
+      showToast(t('pageRenamed'));
+    });
+
+    document.getElementById('deletePageBtn').addEventListener('click', () => {
+      if (state.pages.length <= 1) {
+        showToast(t('cannotDeleteLastPage'));
+        return;
+      }
+      state.pages = state.pages.filter((p) => p.id !== state.activePageId);
+      state.activePageId = state.pages[0].id;
+      saveState();
+      renderPages();
+      renderEntries();
+      showToast(t('pageDeleted'));
+    });
+
+    document.getElementById('resetFormBtn').addEventListener('click', resetForm);
+
+    document.getElementById('entryForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      hideWikiPopover();
+      const name = document.getElementById('entryName').value.trim();
+      const pos = document.getElementById('entryPos').value.trim();
+      const meaning = document.getElementById('entryMeaning').value.trim();
+
+      if (!name || !pos || !meaning) {
+        showToast(t('requiredError'));
+        return;
+      }
+
+      const aliases = parseCsv(document.getElementById('entryAliases').value);
+      const example = document.getElementById('entryExample').value.trim();
+      const synonyms = parseCsv(document.getElementById('entrySynonyms').value);
+      const caveats = parseCsv(document.getElementById('entryCaveats').value);
+
+      const page = getActivePage();
+      const editingId = document.getElementById('editingEntryId').value;
+
+      if (editingId) {
+        const entry = page.entries.find((x) => x.id === editingId);
+        if (entry) {
+          entry.name = name;
+          entry.aliases = aliases;
+          entry.pos = pos;
+          entry.meaning = meaning;
+          entry.example = example;
+          entry.synonyms = synonyms;
+          entry.caveats = caveats;
+        }
+        showToast(t('entryUpdated'));
+      } else {
+        page.entries.unshift({
+          id: `entry-${Date.now()}`,
+          name,
+          aliases,
+          pos,
+          meaning,
+          example,
+          synonyms,
+          caveats
+        });
+        showToast(t('entryAdded'));
+      }
+
+      saveState();
+      resetForm();
+      renderPages();
+      renderEntries();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', renderEntries);
+    document.getElementById('searchAllPages').addEventListener('change', renderEntries);
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => openExportModal('json'));
+    document.getElementById('exportXmlBtn').addEventListener('click', () => openExportModal('xml'));
+    document.getElementById('closeExportModalBtn').addEventListener('click', () => {
+      document.getElementById('exportModal').classList.add('hidden');
+    });
+    document.querySelectorAll('input[name="exportScope"]').forEach((r) => {
+      r.addEventListener('change', renderExportModal);
+    });
+
+    document.getElementById('copyExportBtn').addEventListener('click', async () => {
+      const ta = document.getElementById('exportOutput');
+      const text = ta.value;
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          ta.select();
+          document.execCommand('copy');
+        }
+        showToast(t('copied'));
+      } catch {
+        showToast(t('copyFailed'));
+      }
+    });
+
+    document.getElementById('downloadExportBtn').addEventListener('click', () => {
+      const content = document.getElementById('exportOutput').value;
+      const isJson = exportFormat === 'json';
+      const blob = new Blob([content], { type: isJson ? 'application/json' : 'application/xml' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = isJson ? 'dictionary.json' : 'dictionary.xml';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('openImportBtn').addEventListener('click', () => {
+      document.getElementById('importModal').classList.remove('hidden');
+    });
+    document.getElementById('closeImportModalBtn').addEventListener('click', () => {
+      document.getElementById('importModal').classList.add('hidden');
+    });
+    document.getElementById('cancelImportBtn').addEventListener('click', () => {
+      document.getElementById('importModal').classList.add('hidden');
+    });
+
+    document.getElementById('executeImportBtn').addEventListener('click', () => {
+      try {
+        const parsed = parseImportedData(document.getElementById('importTextarea').value);
+        const merge = document.getElementById('importMergeCheckbox').checked;
+        if (merge) {
+          state.pages.push(...parsed.pages);
+        } else {
+          state.pages = parsed.pages.length ? parsed.pages : createSampleState().pages;
+          state.activePageId = state.pages[0].id;
+        }
+        state.mode = parsed.mode;
+        saveState();
+        document.getElementById('importModal').classList.add('hidden');
+        document.getElementById('importTextarea').value = '';
+        document.getElementById('importFileInput').value = '';
+        resetForm();
+        renderPages();
+        renderEntries();
+        applyI18n();
+        showToast(t('importSuccess'));
+      } catch {
+        showToast(t('importError'));
+      }
+    });
+
+    document.getElementById('importFileInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('importTextarea').value = String(reader.result || '');
+      };
+      reader.readAsText(file);
+    });
+
+    // Initial render
+    applyI18n();
+    syncAllWikiBackdrops();
+    renderPages();
+    renderEntries();
+  </script>
+</body>
+</html>
