@@ -22,45 +22,46 @@
     };
   </script>
   <style>
-    .wiki-editor-wrap {
-      position: relative;
-    }
+    .wiki-editor-wrap { position: relative; }
     .wiki-backdrop {
-      position: absolute;
-      inset: 0;
-      padding: 0.625rem 0.875rem;
-      font-size: 0.875rem;
-      line-height: 1.5;
-      white-space: pre-wrap;
-      word-break: break-word;
-      overflow: hidden;
-      pointer-events: none;
-      color: #0f172a;
-      border-radius: 0.75rem;
+      position: absolute; inset: 0; padding: 0.625rem 0.875rem;
+      font-size: 0.875rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word;
+      overflow: hidden; pointer-events: none; color: #0f172a; border-radius: 0.75rem;
     }
-    .dark .wiki-backdrop {
-      color: #f8fafc;
-    }
-    .wiki-textarea {
-      position: relative;
-      background: transparent !important;
-      color: transparent;
-      caret-color: #0f172a;
-    }
-    .dark .wiki-textarea {
-      caret-color: #f8fafc;
-    }
-    .wiki-bracket-blue {
-      color: #0284c7;
-      background: rgba(14, 165, 233, 0.14);
-      border-radius: 0.25rem;
-    }
-    .dark .wiki-bracket-blue {
-      color: #38bdf8;
-      background: rgba(56, 189, 248, 0.18);
-    }
+    .dark .wiki-backdrop { color: #f8fafc; }
+    .wiki-textarea { position: relative; background: transparent !important; color: transparent; caret-color: #0f172a; }
+    .dark .wiki-textarea { caret-color: #f8fafc; }
+    .wiki-bracket-blue { color: #0284c7; background: rgba(14, 165, 233, 0.14); border-radius: 0.25rem; }
+    .dark .wiki-bracket-blue { color: #38bdf8; background: rgba(56, 189, 248, 0.18); }
   </style>
 </head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors">
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="./index.html" class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-sm" title="Portal">辞</a>
+        <div>
+          <h1 id="appTitle" class="text-lg font-bold tracking-tight">辞書メーカー</h1>
+          <p id="appSubtitle" class="text-xs text-slate-500 dark:text-slate-400">JSON / XML 対応・複数ページ辞書作成</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-xl p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" role="group" aria-label="Language">
+          <button id="langJaBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition bg-indigo-600 text-white">日本語</button>
+          <button id="langEnBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700">English</button>
+          <a href="./ko-zh.html" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition text-emerald-700 dark:text-emerald-300 hover:bg-white/60 dark:hover:bg-slate-700">한국어/中文</a>
+        </div>
+        <button id="openImportBtn" type="button" class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition">読込 (JSON/XML)</button>
+        <button id="exportJsonBtn" type="button" class="px-3 py-2 text-xs font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-500 transition shadow-sm">JSON出力</button>
+        <button id="exportXmlBtn" type="button" class="px-3 py-2 text-xs font-semibold rounded-xl bg-emerald-600 text-white hover:bg-emerald-500 transition shadow-sm">XML出力</button>
+        <button id="themeToggleBtn" type="button" class="p-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition" title="Theme">🌓</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 以降、元の ja/en 本体をそのまま配置（STORAGE_KEY だけ 'dictionary_maker_ja_en_v1' に変更） -->
+  <!-- ※すでに手元にある index.html をリネームして上部の <header> だけ差し替えてもOK -->
 <body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors">
   <!-- Top Bar -->
   <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur">
