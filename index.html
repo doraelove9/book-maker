@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dictionary Maker Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+KR:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet" />
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-6">
+  <div class="w-full max-w-3xl space-y-6">
+    <header class="text-center space-y-2">
+      <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-indigo-600 font-bold text-xl shadow-lg">
+        辞
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Dictionary Maker</h1>
+      <p class="text-sm text-slate-400">GitHub Pages 向け・言語ペア選択ポータル</p>
+    </header>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <a href="./ja-en.html" class="group rounded-2xl border border-slate-800 bg-slate-900 p-6 hover:border-indigo-500 transition shadow-sm space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-950 text-indigo-300">JA / EN</span>
+          <span class="text-slate-500 group-hover:text-indigo-400 transition">→</span>
+        </div>
+        <h2 class="text-lg font-bold">日本語 / English</h2>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          辞書メーカー（和訳・かな同一視・JSON/XML入出力対応）
+        </p>
+      </a>
+
+      <a href="./ko-zh.html" class="group rounded-2xl border border-slate-800 bg-slate-900 p-6 hover:border-emerald-500 transition shadow-sm space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300">KO / ZH</span>
+          <span class="text-slate-500 group-hover:text-emerald-400 transition">→</span>
+        </div>
+        <h2 class="text-lg font-bold">한국어 / 中文</h2>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          사전 메이커 · 词典制作器（日本語訳なし・JSON/XML入出力対応）
+        </p>
+      </a>
+    </div>
+  </div>
+</body>
+</html>
