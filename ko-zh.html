@@ -22,43 +22,17 @@
     };
   </script>
   <style>
-    .wiki-editor-wrap {
-      position: relative;
-    }
+    .wiki-editor-wrap { position: relative; }
     .wiki-backdrop {
-      position: absolute;
-      inset: 0;
-      padding: 0.625rem 0.875rem;
-      font-size: 0.875rem;
-      line-height: 1.5;
-      white-space: pre-wrap;
-      word-break: break-word;
-      overflow: hidden;
-      pointer-events: none;
-      color: #0f172a;
-      border-radius: 0.75rem;
+      position: absolute; inset: 0; padding: 0.625rem 0.875rem;
+      font-size: 0.875rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word;
+      overflow: hidden; pointer-events: none; color: #0f172a; border-radius: 0.75rem;
     }
-    .dark .wiki-backdrop {
-      color: #f8fafc;
-    }
-    .wiki-textarea {
-      position: relative;
-      background: transparent !important;
-      color: transparent;
-      caret-color: #0f172a;
-    }
-    .dark .wiki-textarea {
-      caret-color: #f8fafc;
-    }
-    .wiki-bracket-blue {
-      color: #0284c7;
-      background: rgba(14, 165, 233, 0.14);
-      border-radius: 0.25rem;
-    }
-    .dark .wiki-bracket-blue {
-      color: #38bdf8;
-      background: rgba(56, 189, 248, 0.18);
-    }
+    .dark .wiki-backdrop { color: #f8fafc; }
+    .wiki-textarea { position: relative; background: transparent !important; color: transparent; caret-color: #0f172a; }
+    .dark .wiki-textarea { caret-color: #f8fafc; }
+    .wiki-bracket-blue { color: #0284c7; background: rgba(14, 165, 233, 0.14); border-radius: 0.25rem; }
+    .dark .wiki-bracket-blue { color: #38bdf8; background: rgba(56, 189, 248, 0.18); }
   </style>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors">
@@ -66,9 +40,7 @@
   <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-sm">
-          사
-        </div>
+        <a href="./index.html" class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-sm" title="Portal">사</a>
         <div>
           <h1 id="appTitle" class="text-lg font-bold tracking-tight">사전 메이커</h1>
           <p id="appSubtitle" class="text-xs text-slate-500 dark:text-slate-400">JSON / XML 지원 · 다중 페이지 사전 제작</p>
@@ -76,31 +48,24 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <a id="backPortalBtn" href="./index.html" class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+          ← 포털
+        </a>
+
         <!-- Language Switcher -->
         <div class="inline-flex rounded-xl p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" role="group" aria-label="Language">
-          <button id="langKoBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition bg-indigo-600 text-white">
-            한국어
-          </button>
-          <button id="langZhBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700">
-            中文
-          </button>
+          <button id="langKoBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition bg-indigo-600 text-white">한국어</button>
+          <button id="langZhBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700">中文</button>
+          <a href="./ja-en.html" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition text-indigo-700 dark:text-indigo-300 hover:bg-white/60 dark:hover:bg-slate-700">日本語/EN</a>
         </div>
 
         <!-- Import / Export Buttons -->
-        <button id="openImportBtn" type="button" class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
-          가져오기 (JSON/XML)
-        </button>
-        <button id="exportJsonBtn" type="button" class="px-3 py-2 text-xs font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-500 transition shadow-sm">
-          JSON 내보내기
-        </button>
-        <button id="exportXmlBtn" type="button" class="px-3 py-2 text-xs font-semibold rounded-xl bg-emerald-600 text-white hover:bg-emerald-500 transition shadow-sm">
-          XML 내보내기
-        </button>
+        <button id="openImportBtn" type="button" class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition">가져오기 (JSON/XML)</button>
+        <button id="exportJsonBtn" type="button" class="px-3 py-2 text-xs font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-500 transition shadow-sm">JSON 내보내기</button>
+        <button id="exportXmlBtn" type="button" class="px-3 py-2 text-xs font-semibold rounded-xl bg-emerald-600 text-white hover:bg-emerald-500 transition shadow-sm">XML 내보내기</button>
 
         <!-- Theme Toggle -->
-        <button id="themeToggleBtn" type="button" class="p-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition" title="Theme">
-          🌓
-        </button>
+        <button id="themeToggleBtn" type="button" class="p-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition" title="Theme">🌓</button>
       </div>
     </div>
   </header>
@@ -121,15 +86,9 @@
           <span id="reorderHint" class="text-xs text-slate-400">드래그 또는 화살표로 순서 변경</span>
         </div>
         <div class="flex items-center gap-2">
-          <button id="addPageBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-500 transition">
-            + 페이지 추가
-          </button>
-          <button id="renamePageBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
-            이름 변경
-          </button>
-          <button id="deletePageBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">
-            페이지 삭제
-          </button>
+          <button id="addPageBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-500 transition">+ 페이지 추가</button>
+          <button id="renamePageBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition">이름 변경</button>
+          <button id="deletePageBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">페이지 삭제</button>
         </div>
       </div>
       <div id="pageTabs" class="flex flex-wrap gap-2"></div>
@@ -141,9 +100,7 @@
       <section class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
         <div class="flex items-center justify-between mb-4">
           <h2 id="formTitle" class="text-base font-bold">항목 추가</h2>
-          <button id="resetFormBtn" type="button" class="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 underline">
-            초기화
-          </button>
+          <button id="resetFormBtn" type="button" class="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 underline">초기화</button>
         </div>
 
         <form id="entryForm" class="space-y-4" novalidate>
@@ -154,9 +111,7 @@
               <button id="nameLabelToggleBtn" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold hover:text-indigo-600 dark:hover:text-indigo-400 transition cursor-pointer">
                 <span id="labelName">표제어</span>
                 <span class="text-rose-500">*</span>
-                <span id="aliasToggleBadge" class="px-1.5 py-0.5 rounded-md text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
-                  + 발음/별칭
-                </span>
+                <span id="aliasToggleBadge" class="px-1.5 py-0.5 rounded-md text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">+ 발음/별칭</span>
               </button>
             </div>
             <textarea id="entryName" rows="1" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
@@ -214,9 +169,7 @@
             </div>
           </div>
 
-          <button id="submitEntryBtn" type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-sm transition">
-            저장 및 추가
-          </button>
+          <button id="submitEntryBtn" type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-sm transition">저장 및 추가</button>
         </form>
       </section>
 
@@ -263,12 +216,8 @@
       <textarea id="exportOutput" rows="16" readonly class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-3 font-mono text-xs focus:outline-none"></textarea>
 
       <div class="flex flex-wrap justify-end gap-2">
-        <button id="copyExportBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition">
-          복사
-        </button>
-        <button id="downloadExportBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-500 transition">
-          다운로드
-        </button>
+        <button id="copyExportBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition">복사</button>
+        <button id="downloadExportBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-500 transition">다운로드</button>
       </div>
     </div>
   </div>
@@ -344,6 +293,7 @@
 
     const I18N = {
       korean: {
+        backPortal: '← 포털',
         appTitle: '사전 메이커',
         appSubtitle: 'JSON / XML 지원 · 다중 페이지 사전 제작',
         pagesLabel: '페이지',
@@ -399,7 +349,7 @@
         posPlaceholder: '-- 품사 선택 --',
         aliasesPlaceholder: '예: ㅍㄱㄹㅁ, 로마자 (선택 · 쉼표 구분)',
         namePlaceholder: '예: 프로그래밍 / 计算机',
-        meaningPlaceholder: '뜻을 입력하세요 (예: [컴퓨터] 참고)',
+        meaningPlaceholder: '뜻을 입력하세요 (예: [알고리즘] 참고)',
         examplePlaceholder: '예문을 입력하세요',
         synonymsPlaceholder: '쉼표로 구분하여 입력',
         caveatsPlaceholder: '사용 시 주의사항이나 예외 (선택)',
@@ -411,6 +361,7 @@
         noCandidates: '일치하는 항목이 없습니다'
       },
       chinese: {
+        backPortal: '← 返回门户',
         appTitle: '词典制作器',
         appSubtitle: '支持 JSON / XML · 多页词典构建',
         pagesLabel: '页面',
@@ -466,7 +417,7 @@
         posPlaceholder: '-- 选择词性 --',
         aliasesPlaceholder: '可选，逗号分隔（如 pinyin, 别名）',
         namePlaceholder: '例：计算机 / 프로그래밍',
-        meaningPlaceholder: '输入释义（例：参见 [编程]）',
+        meaningPlaceholder: '输入释义（例：参见 [算法]）',
         examplePlaceholder: '输入例句',
         synonymsPlaceholder: '用逗号分隔输入',
         caveatsPlaceholder: '使用注意事项或例外（可选）',
@@ -525,16 +476,11 @@
     }
 
     function parseCsv(val) {
-      return String(val || '')
-        .split(/[,，]/)
-        .map((s) => s.trim())
-        .filter(Boolean);
+      return String(val || '').split(/[,，]/).map((s) => s.trim()).filter(Boolean);
     }
 
     function normalizeStringArray(val) {
-      if (Array.isArray(val)) {
-        return val.flatMap((item) => parseCsv(String(item ?? '')));
-      }
+      if (Array.isArray(val)) return val.flatMap((item) => parseCsv(String(item ?? '')));
       return parseCsv(String(val ?? ''));
     }
 
@@ -542,7 +488,6 @@
     let exportFormat = 'json';
     let draggedPageId = null;
     let draggedEntryId = null;
-    let activeWikiContext = null;
     let pendingScrollEntryId = null;
 
     function loadState() {
@@ -559,28 +504,18 @@
             e.caveats = normalizeStringArray(e.caveats);
           });
         });
-        if (!parsed.pages.some((p) => p.id === parsed.activePageId)) {
-          parsed.activePageId = parsed.pages[0].id;
-        }
-        return {
-          mode: parsed.mode === 'chinese' ? 'chinese' : 'korean',
-          activePageId: parsed.activePageId,
-          pages: parsed.pages
-        };
+        if (!parsed.pages.some((p) => p.id === parsed.activePageId)) parsed.activePageId = parsed.pages[0].id;
+        return { mode: parsed.mode === 'chinese' ? 'chinese' : 'korean', activePageId: parsed.activePageId, pages: parsed.pages };
       } catch {
         return createSampleState();
       }
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
     }
 
-    function t(key) {
-      return I18N[state.mode][key] || key;
-    }
+    function t(key) { return I18N[state.mode][key] || key; }
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -599,9 +534,7 @@
     }
 
     function getAllEntriesWithPage() {
-      return state.pages.flatMap((page) =>
-        (page.entries || []).map((entry) => ({ page, entry }))
-      );
+      return state.pages.flatMap((page) => (page.entries || []).map((entry) => ({ page, entry })));
     }
 
     function findEntryByTarget(targetName) {
@@ -622,21 +555,13 @@
       if (!card) return;
       card.scrollIntoView({ behavior: 'smooth', block: 'center' });
       card.classList.add('ring-2', 'ring-indigo-500', 'bg-indigo-50/50', 'dark:bg-indigo-950/40');
-      setTimeout(() => {
-        card.classList.remove('ring-2', 'ring-indigo-500', 'bg-indigo-50/50', 'dark:bg-indigo-950/40');
-      }, 1600);
+      setTimeout(() => card.classList.remove('ring-2', 'ring-indigo-500', 'bg-indigo-50/50', 'dark:bg-indigo-950/40'), 1600);
     }
 
     function navigateToEntryTarget(targetName) {
       const found = findEntryByTarget(targetName);
-      if (!found) {
-        showToast(t('linkNotFound'));
-        return;
-      }
-      if (found.page.id === state.activePageId) {
-        highlightAndScrollToEntry(found.entry.id);
-        return;
-      }
+      if (!found) { showToast(t('linkNotFound')); return; }
+      if (found.page.id === state.activePageId) { highlightAndScrollToEntry(found.entry.id); return; }
       state.activePageId = found.page.id;
       saveState();
       pendingScrollEntryId = found.entry.id;
@@ -646,9 +571,7 @@
 
     function isEscapedAt(text, index) {
       let backslashes = 0;
-      for (let i = index - 1; i >= 0 && text[i] === '\\'; i--) {
-        backslashes++;
-      }
+      for (let i = index - 1; i >= 0 && text[i] === '\\'; i--) backslashes++;
       return backslashes % 2 === 1;
     }
 
@@ -656,11 +579,8 @@
       let out = '';
       for (let i = 0; i < text.length; i++) {
         if (text[i] === '\\' && i + 1 < text.length && (text[i + 1] === '[' || text[i + 1] === ']' || text[i + 1] === '\\')) {
-          out += text[i + 1];
-          i++;
-        } else {
-          out += text[i];
-        }
+          out += text[i + 1]; i++;
+        } else { out += text[i]; }
       }
       return out;
     }
@@ -670,46 +590,23 @@
       if (!backdrop) return;
       const src = textarea.value || '';
       backdrop.innerHTML = '';
-
       let cursor = 0;
       while (cursor < src.length) {
         const openIdx = src.indexOf('[', cursor);
-        if (openIdx === -1) {
-          backdrop.appendChild(document.createTextNode(src.slice(cursor)));
-          break;
-        }
-
-        if (isEscapedAt(src, openIdx)) {
-          backdrop.appendChild(document.createTextNode(src.slice(cursor, openIdx + 1)));
-          cursor = openIdx + 1;
-          continue;
-        }
-
+        if (openIdx === -1) { backdrop.appendChild(document.createTextNode(src.slice(cursor))); break; }
+        if (isEscapedAt(src, openIdx)) { backdrop.appendChild(document.createTextNode(src.slice(cursor, openIdx + 1))); cursor = openIdx + 1; continue; }
         let closeIdx = -1;
         for (let i = openIdx + 1; i < src.length; i++) {
-          if (src[i] === ']' && !isEscapedAt(src, i)) {
-            closeIdx = i;
-            break;
-          }
+          if (src[i] === ']' && !isEscapedAt(src, i)) { closeIdx = i; break; }
         }
-
-        if (closeIdx === -1) {
-          backdrop.appendChild(document.createTextNode(src.slice(cursor)));
-          break;
-        }
-
-        if (openIdx > cursor) {
-          backdrop.appendChild(document.createTextNode(src.slice(cursor, openIdx)));
-        }
-
+        if (closeIdx === -1) { backdrop.appendChild(document.createTextNode(src.slice(cursor))); break; }
+        if (openIdx > cursor) backdrop.appendChild(document.createTextNode(src.slice(cursor, openIdx)));
         const span = document.createElement('span');
         span.className = 'wiki-bracket-blue';
         span.textContent = src.slice(openIdx, closeIdx + 1);
         backdrop.appendChild(span);
-
         cursor = closeIdx + 1;
       }
-
       backdrop.scrollTop = textarea.scrollTop;
       backdrop.scrollLeft = textarea.scrollLeft;
     }
@@ -730,15 +627,9 @@
     function appendHighlightedText(container, text, query) {
       const str = String(text ?? '');
       const chars = getSearchChars(query);
-      if (chars.length === 0) {
-        container.appendChild(document.createTextNode(str));
-        return;
-      }
-
+      if (chars.length === 0) { container.appendChild(document.createTextNode(str)); return; }
       const charSet = new Set(chars);
-      let buffer = '';
-      let isBufMatch = false;
-
+      let buffer = '', isBufMatch = false;
       const flush = () => {
         if (!buffer) return;
         if (isBufMatch) {
@@ -746,18 +637,12 @@
           mark.className = 'bg-rose-100/80 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 font-semibold rounded px-0.5';
           mark.textContent = buffer;
           container.appendChild(mark);
-        } else {
-          container.appendChild(document.createTextNode(buffer));
-        }
+        } else { container.appendChild(document.createTextNode(buffer)); }
         buffer = '';
       };
-
       for (const ch of Array.from(str)) {
         const hit = charSet.has(normalizeText(ch));
-        if (hit !== isBufMatch) {
-          flush();
-          isBufMatch = hit;
-        }
+        if (hit !== isBufMatch) { flush(); isBufMatch = hit; }
         buffer += ch;
       }
       flush();
@@ -766,37 +651,16 @@
     function appendWikiFormattedText(container, text, searchQuery = '') {
       const src = String(text ?? '');
       let cursor = 0;
-
       while (cursor < src.length) {
         const openIdx = src.indexOf('[', cursor);
-        if (openIdx === -1) {
-          appendHighlightedText(container, unescapeBrackets(src.slice(cursor)), searchQuery);
-          break;
-        }
-
-        if (isEscapedAt(src, openIdx)) {
-          appendHighlightedText(container, unescapeBrackets(src.slice(cursor, openIdx + 1)), searchQuery);
-          cursor = openIdx + 1;
-          continue;
-        }
-
+        if (openIdx === -1) { appendHighlightedText(container, unescapeBrackets(src.slice(cursor)), searchQuery); break; }
+        if (isEscapedAt(src, openIdx)) { appendHighlightedText(container, unescapeBrackets(src.slice(cursor, openIdx + 1)), searchQuery); cursor = openIdx + 1; continue; }
         let closeIdx = -1;
         for (let i = openIdx + 1; i < src.length; i++) {
-          if (src[i] === ']' && !isEscapedAt(src, i)) {
-            closeIdx = i;
-            break;
-          }
+          if (src[i] === ']' && !isEscapedAt(src, i)) { closeIdx = i; break; }
         }
-
-        if (closeIdx === -1) {
-          appendHighlightedText(container, unescapeBrackets(src.slice(cursor)), searchQuery);
-          break;
-        }
-
-        if (openIdx > cursor) {
-          appendHighlightedText(container, unescapeBrackets(src.slice(cursor, openIdx)), searchQuery);
-        }
-
+        if (closeIdx === -1) { appendHighlightedText(container, unescapeBrackets(src.slice(cursor)), searchQuery); break; }
+        if (openIdx > cursor) appendHighlightedText(container, unescapeBrackets(src.slice(cursor, openIdx)), searchQuery);
         const inner = unescapeBrackets(src.slice(openIdx + 1, closeIdx)).trim();
         if (inner) {
           const found = findEntryByTarget(inner);
@@ -807,16 +671,9 @@
             : 'inline underline decoration-rose-400/80 underline-offset-2 text-rose-600 dark:text-rose-400 hover:text-rose-500 cursor-pointer';
           appendHighlightedText(linkBtn, inner, searchQuery);
           linkBtn.title = found ? `${found.page.name} / ${found.entry.name}` : t('linkNotFound');
-          linkBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            navigateToEntryTarget(inner);
-          });
+          linkBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); navigateToEntryTarget(inner); });
           container.appendChild(linkBtn);
-        } else {
-          appendHighlightedText(container, '[]', searchQuery);
-        }
-
+        } else { appendHighlightedText(container, '[]', searchQuery); }
         cursor = closeIdx + 1;
       }
     }
@@ -825,29 +682,19 @@
       const val = textarea.value;
       const pos = textarea.selectionStart ?? 0;
       if (pos !== (textarea.selectionEnd ?? 0)) return null;
-
       let openIdx = -1;
       for (let i = pos - 1; i >= 0; i--) {
         if (val[i] === ']' && !isEscapedAt(val, i)) return null;
-        if (val[i] === '[' && !isEscapedAt(val, i)) {
-          openIdx = i;
-          break;
-        }
+        if (val[i] === '[' && !isEscapedAt(val, i)) { openIdx = i; break; }
       }
       if (openIdx === -1) return null;
-
       let closeIdx = -1;
       for (let i = pos; i < val.length; i++) {
         if (val[i] === '[' && !isEscapedAt(val, i)) break;
-        if (val[i] === ']' && !isEscapedAt(val, i)) {
-          closeIdx = i;
-          break;
-        }
+        if (val[i] === ']' && !isEscapedAt(val, i)) { closeIdx = i; break; }
       }
-
       const query = val.slice(openIdx + 1, pos);
       if (query.includes('\n')) return null;
-
       return { textarea, openIdx, closeIdx, pos, query };
     }
 
@@ -855,25 +702,18 @@
       const pop = document.getElementById('wikiSuggestPopover');
       pop.classList.add('hidden');
       pop.innerHTML = '';
-      activeWikiContext = null;
     }
 
     function updateWikiPopover(textarea) {
       const ctx = findBracketContext(textarea);
-      if (!ctx) {
-        hideWikiPopover();
-        return;
-      }
-
+      if (!ctx) { hideWikiPopover(); return; }
       const q = normalizeText(ctx.query).trim();
       const candidates = getAllEntriesWithPage().filter(({ page, entry }) => {
         if (!q) return true;
         return normalizeText([entry.name, page.name, ...(entry.aliases || [])].join(' ')).includes(q);
       });
-
       const pop = document.getElementById('wikiSuggestPopover');
       pop.innerHTML = '';
-
       if (candidates.length === 0) {
         const empty = document.createElement('div');
         empty.className = 'px-3 py-2 text-xs text-slate-400';
@@ -884,7 +724,6 @@
           const item = document.createElement('button');
           item.type = 'button';
           item.className = 'w-full text-left px-3 py-2 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950/60 flex items-center justify-between gap-2 text-xs';
-
           const left = document.createElement('div');
           left.className = 'min-w-0';
           const nameSpan = document.createElement('div');
@@ -897,33 +736,20 @@
             aliasSpan.textContent = entry.aliases.join(', ');
             left.appendChild(aliasSpan);
           }
-
           const pageBadge = document.createElement('span');
           pageBadge.className = 'shrink-0 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] text-slate-500 dark:text-slate-300';
           pageBadge.textContent = page.name;
-
-          item.appendChild(left);
-          item.appendChild(pageBadge);
-
-          item.addEventListener('mousedown', (e) => {
-            e.preventDefault();
-            applyWikiSuggestion(ctx, entry.name);
-          });
-
+          item.appendChild(left); item.appendChild(pageBadge);
+          item.addEventListener('mousedown', (e) => { e.preventDefault(); applyWikiSuggestion(ctx, entry.name); });
           pop.appendChild(item);
         });
       }
-
       const rect = textarea.getBoundingClientRect();
       const width = Math.min(320, Math.max(240, rect.width));
       const left = Math.min(window.innerWidth - width - 12, Math.max(12, rect.left));
       const top = Math.min(window.innerHeight - 280, rect.bottom + 6);
-
-      pop.style.width = `${width}px`;
-      pop.style.left = `${left}px`;
-      pop.style.top = `${Math.max(12, top)}px`;
+      pop.style.width = `${width}px`; pop.style.left = `${left}px`; pop.style.top = `${Math.max(12, top)}px`;
       pop.classList.remove('hidden');
-      activeWikiContext = ctx;
     }
 
     function applyWikiSuggestion(ctx, entryName) {
@@ -940,74 +766,49 @@
     }
 
     function escapeXml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&apos;');
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
     }
 
     function getExportScope() {
-      const checked = document.querySelector('input[name="exportScope"]:checked');
-      return checked ? checked.value : 'all';
+      return document.querySelector('input[name="exportScope"]:checked')?.value || 'all';
     }
 
     function getExportPages() {
-      const scope = getExportScope();
-      const pages = scope === 'current' ? [getActivePage()] : state.pages;
+      const pages = getExportScope() === 'current' ? [getActivePage()] : state.pages;
       return pages.map((page) => ({
-        id: page.id,
-        name: page.name,
+        id: page.id, name: page.name,
         entries: page.entries.map((entry) => ({
-          id: entry.id,
-          name: entry.name,
-          aliases: [...(entry.aliases || [])],
-          pos: entry.pos,
-          meaning: entry.meaning,
-          example: entry.example || '',
-          synonyms: [...(entry.synonyms || [])],
-          caveats: [...(entry.caveats || [])]
+          id: entry.id, name: entry.name, aliases: [...(entry.aliases || [])], pos: entry.pos,
+          meaning: entry.meaning, example: entry.example || '', synonyms: [...(entry.synonyms || [])], caveats: [...(entry.caveats || [])]
         }))
       }));
     }
 
     function buildJsonExport() {
-      return JSON.stringify(
-        {
-          mode: state.mode,
-          pages: getExportPages()
-        },
-        null,
-        2
-      );
+      return JSON.stringify({ mode: state.mode, pages: getExportPages() }, null, 2);
     }
 
     function buildXmlExport() {
       const pages = getExportPages();
-      const pageXml = pages
-        .map((page) => {
-          const entriesXml = page.entries
-            .map((e) => {
-              const aliasesXml = (e.aliases || []).map((a) => `          <alias>${escapeXml(a)}</alias>`).join('\n');
-              const synXml = (e.synonyms || []).map((s) => `          <synonym>${escapeXml(s)}</synonym>`).join('\n');
-              const cavXml = (e.caveats || []).map((c) => `          <caveat>${escapeXml(c)}</caveat>`).join('\n');
-              return [
-                `      <entry id="${escapeXml(e.id)}">`,
-                `        <name>${escapeXml(e.name)}</name>`,
-                `        <aliases>\n${aliasesXml}\n        </aliases>`,
-                `        <pos>${escapeXml(e.pos)}</pos>`,
-                `        <meaning>${escapeXml(e.meaning)}</meaning>`,
-                `        <example>${escapeXml(e.example || '')}</example>`,
-                `        <synonyms>\n${synXml}\n        </synonyms>`,
-                `        <caveats>\n${cavXml}\n        </caveats>`,
-                `      </entry>`
-              ].join('\n');
-            })
-            .join('\n');
-          return `    <page id="${escapeXml(page.id)}" name="${escapeXml(page.name)}">\n${entriesXml}\n    </page>`;
-        })
-        .join('\n');
+      const pageXml = pages.map((page) => {
+        const entriesXml = page.entries.map((e) => {
+          const aliasesXml = (e.aliases || []).map((a) => `          <alias>${escapeXml(a)}</alias>`).join('\n');
+          const synXml = (e.synonyms || []).map((s) => `          <synonym>${escapeXml(s)}</synonym>`).join('\n');
+          const cavXml = (e.caveats || []).map((c) => `          <caveat>${escapeXml(c)}</caveat>`).join('\n');
+          return [
+            `      <entry id="${escapeXml(e.id)}">`,
+            `        <name>${escapeXml(e.name)}</name>`,
+            `        <aliases>\n${aliasesXml}\n        </aliases>`,
+            `        <pos>${escapeXml(e.pos)}</pos>`,
+            `        <meaning>${escapeXml(e.meaning)}</meaning>`,
+            `        <example>${escapeXml(e.example || '')}</example>`,
+            `        <synonyms>\n${synXml}\n        </synonyms>`,
+            `        <caveats>\n${cavXml}\n        </caveats>`,
+            `      </entry>`
+          ].join('\n');
+        }).join('\n');
+        return `    <page id="${escapeXml(page.id)}" name="${escapeXml(page.name)}">\n${entriesXml}\n    </page>`;
+      }).join('\n');
       return `<?xml version="1.0" encoding="UTF-8"?>\n<dictionary mode="${escapeXml(state.mode)}">\n${pageXml}\n</dictionary>`;
     }
 
@@ -1022,22 +823,10 @@
       const searchChars = getSearchChars(q);
       const searchAll = document.getElementById('searchAllPages').checked;
       const activePage = getActivePage();
-
-      const pool = searchAll
-        ? state.pages.flatMap((p) => p.entries.map((e) => ({ page: p, entry: e })))
-        : activePage.entries.map((e) => ({ page: activePage, entry: e }));
-
+      const pool = searchAll ? state.pages.flatMap((p) => p.entries.map((e) => ({ page: p, entry: e }))) : activePage.entries.map((e) => ({ page: activePage, entry: e }));
       const filtered = searchChars.length > 0
         ? pool.filter(({ entry }) => {
-            const hay = normalizeText([
-              entry.name,
-              entry.meaning,
-              entry.example,
-              entry.pos,
-              ...(entry.aliases || []),
-              ...(entry.synonyms || []),
-              ...(entry.caveats || [])
-            ].join(' '));
+            const hay = normalizeText([entry.name, entry.meaning, entry.example, entry.pos, ...(entry.aliases || []), ...(entry.synonyms || []), ...(entry.caveats || [])].join(' '));
             return searchChars.every((ch) => hay.includes(ch));
           })
         : pool;
@@ -1055,7 +844,6 @@
       }
 
       const canReorder = searchChars.length === 0 && !searchAll;
-
       filtered.forEach(({ page, entry }) => {
         const card = document.createElement('article');
         card.draggable = canReorder;
@@ -1074,17 +862,14 @@
             if (from < 0 || to < 0) return;
             const [moved] = entries.splice(from, 1);
             entries.splice(to, 0, moved);
-            saveState();
-            renderEntries();
+            saveState(); renderEntries();
           });
         }
 
         const top = document.createElement('div');
         top.className = 'flex flex-wrap items-start justify-between gap-2';
-
         const titleWrap = document.createElement('div');
         titleWrap.className = 'flex flex-wrap items-center gap-2';
-
         const nameEl = document.createElement('h3');
         nameEl.className = 'text-base font-bold whitespace-pre-line';
         appendWikiFormattedText(nameEl, entry.name, q);
@@ -1108,114 +893,67 @@
 
         if (canReorder) {
           const realIdx = page.entries.findIndex((x) => x.id === entry.id);
-
           const upBtn = document.createElement('button');
-          upBtn.type = 'button';
-          upBtn.className = 'px-2 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-30';
-          upBtn.textContent = '↑';
-          upBtn.disabled = realIdx <= 0;
-          upBtn.addEventListener('click', () => {
-            if (realIdx <= 0) return;
-            [page.entries[realIdx - 1], page.entries[realIdx]] = [page.entries[realIdx], page.entries[realIdx - 1]];
-            saveState();
-            renderEntries();
-          });
-
+          upBtn.type = 'button'; upBtn.className = 'px-2 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-30';
+          upBtn.textContent = '↑'; upBtn.disabled = realIdx <= 0;
+          upBtn.addEventListener('click', () => { [page.entries[realIdx - 1], page.entries[realIdx]] = [page.entries[realIdx], page.entries[realIdx - 1]]; saveState(); renderEntries(); });
           const downBtn = document.createElement('button');
-          downBtn.type = 'button';
-          downBtn.className = 'px-2 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-30';
-          downBtn.textContent = '↓';
-          downBtn.disabled = realIdx < 0 || realIdx >= page.entries.length - 1;
-          downBtn.addEventListener('click', () => {
-            if (realIdx < 0 || realIdx >= page.entries.length - 1) return;
-            [page.entries[realIdx + 1], page.entries[realIdx]] = [page.entries[realIdx], page.entries[realIdx + 1]];
-            saveState();
-            renderEntries();
-          });
-
-          actions.appendChild(upBtn);
-          actions.appendChild(downBtn);
+          downBtn.type = 'button'; downBtn.className = 'px-2 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-30';
+          downBtn.textContent = '↓'; downBtn.disabled = realIdx < 0 || realIdx >= page.entries.length - 1;
+          downBtn.addEventListener('click', () => { [page.entries[realIdx + 1], page.entries[realIdx]] = [page.entries[realIdx], page.entries[realIdx + 1]]; saveState(); renderEntries(); });
+          actions.appendChild(upBtn); actions.appendChild(downBtn);
         }
 
         const editBtn = document.createElement('button');
-        editBtn.type = 'button';
-        editBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800';
-        editBtn.textContent = t('editBtn');
-        editBtn.addEventListener('click', () => startEditEntry(page.id, entry.id));
+        editBtn.type = 'button'; editBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800';
+        editBtn.textContent = t('editBtn'); editBtn.addEventListener('click', () => startEditEntry(page.id, entry.id));
 
         const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-lg border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50';
+        delBtn.type = 'button'; delBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-lg border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50';
         delBtn.textContent = t('deleteBtn');
         delBtn.addEventListener('click', () => {
           page.entries = page.entries.filter((e) => e.id !== entry.id);
-          saveState();
-          renderPages();
-          renderEntries();
-          applyI18n();
-          showToast(t('entryDeleted'));
+          saveState(); renderPages(); renderEntries(); applyI18n(); showToast(t('entryDeleted'));
         });
 
-        actions.appendChild(editBtn);
-        actions.appendChild(delBtn);
+        actions.appendChild(editBtn); actions.appendChild(delBtn);
+        top.appendChild(titleWrap); top.appendChild(actions); card.appendChild(top);
 
-        top.appendChild(titleWrap);
-        top.appendChild(actions);
-        card.appendChild(top);
-
-        if (entry.aliases && entry.aliases.length > 0) {
+        if (entry.aliases?.length) {
           const al = document.createElement('p');
           al.className = 'text-xs whitespace-pre-line text-slate-500 dark:text-slate-400';
-          al.append(`${t('labelAliases')}: `);
-          appendHighlightedText(al, entry.aliases.join(', '), q);
+          al.append(`${t('labelAliases')}: `); appendHighlightedText(al, entry.aliases.join(', '), q);
           card.appendChild(al);
         }
 
-        const meaningWrap = document.createElement('div');
-        meaningWrap.className = 'space-y-1';
-
-        const meaningLabel = document.createElement('p');
-        meaningLabel.className = 'text-[11px] font-semibold text-slate-400 dark:text-slate-500';
-        meaningLabel.textContent = t('labelMeaning');
-        meaningWrap.appendChild(meaningLabel);
-
-        const meaning = document.createElement('p');
-        meaning.className = 'text-sm leading-relaxed whitespace-pre-line';
-        appendWikiFormattedText(meaning, entry.meaning, q);
-        meaningWrap.appendChild(meaning);
-        card.appendChild(meaningWrap);
+        const meaningWrap = document.createElement('div'); meaningWrap.className = 'space-y-1';
+        const meaningLabel = document.createElement('p'); meaningLabel.className = 'text-[11px] font-semibold text-slate-400 dark:text-slate-500';
+        meaningLabel.textContent = t('labelMeaning'); meaningWrap.appendChild(meaningLabel);
+        const meaning = document.createElement('p'); meaning.className = 'text-sm leading-relaxed whitespace-pre-line';
+        appendWikiFormattedText(meaning, entry.meaning, q); meaningWrap.appendChild(meaning); card.appendChild(meaningWrap);
 
         if (entry.example) {
           const ex = document.createElement('p');
           ex.className = 'text-xs italic whitespace-pre-line text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/70 rounded-lg px-3 py-2';
-          appendWikiFormattedText(ex, entry.example, q);
-          card.appendChild(ex);
+          appendWikiFormattedText(ex, entry.example, q); card.appendChild(ex);
         }
 
-        if (entry.synonyms && entry.synonyms.length > 0) {
-          const synWrap = document.createElement('div');
-          synWrap.className = 'flex flex-wrap items-center gap-1.5';
-
-          const synLabel = document.createElement('span');
-          synLabel.className = 'text-xs text-slate-500 dark:text-slate-400 mr-0.5';
-          synLabel.textContent = `${t('labelSynonyms')}:`;
-          synWrap.appendChild(synLabel);
-
+        if (entry.synonyms?.length) {
+          const synWrap = document.createElement('div'); synWrap.className = 'flex flex-wrap items-center gap-1.5';
+          const synLabel = document.createElement('span'); synLabel.className = 'text-xs text-slate-500 dark:text-slate-400 mr-0.5';
+          synLabel.textContent = `${t('labelSynonyms')}:`; synWrap.appendChild(synLabel);
           entry.synonyms.forEach((s) => {
             const chip = document.createElement('span');
             chip.className = 'inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 whitespace-pre-line';
-            appendWikiFormattedText(chip, s, q);
-            synWrap.appendChild(chip);
+            appendWikiFormattedText(chip, s, q); synWrap.appendChild(chip);
           });
-
           card.appendChild(synWrap);
         }
 
-        if (entry.caveats && entry.caveats.length > 0) {
+        if (entry.caveats?.length) {
           const cav = document.createElement('p');
           cav.className = 'text-xs whitespace-pre-line text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 rounded-lg px-3 py-1.5';
-          cav.append(`${t('labelCaveats')}: `);
-          appendWikiFormattedText(cav, entry.caveats.join(' / '), q);
+          cav.append(`${t('labelCaveats')}: `); appendWikiFormattedText(cav, entry.caveats.join(' / '), q);
           card.appendChild(cav);
         }
 
@@ -1223,8 +961,7 @@
       });
 
       if (pendingScrollEntryId) {
-        const targetId = pendingScrollEntryId;
-        pendingScrollEntryId = null;
+        const targetId = pendingScrollEntryId; pendingScrollEntryId = null;
         requestAnimationFrame(() => highlightAndScrollToEntry(targetId));
       }
     }
@@ -1244,9 +981,7 @@
       document.getElementById('entryExample').value = entry.example || '';
       document.getElementById('entrySynonyms').value = (entry.synonyms || []).join(', ');
       document.getElementById('entryCaveats').value = (entry.caveats || []).join(', ');
-      syncAllWikiBackdrops();
-      applyI18n();
-      renderPages();
+      syncAllWikiBackdrops(); applyI18n(); renderPages();
       document.getElementById('entryName').focus();
     }
 
@@ -1265,19 +1000,14 @@
       if (!select) return;
       const isZh = state.mode === 'chinese';
       select.innerHTML = '';
-
       const placeholder = document.createElement('option');
-      placeholder.value = '';
-      placeholder.textContent = t('posPlaceholder');
+      placeholder.value = ''; placeholder.textContent = t('posPlaceholder');
       select.appendChild(placeholder);
-
       POS_OPTIONS.forEach((opt) => {
         const option = document.createElement('option');
         option.value = isZh ? opt.zh : opt.ko;
         option.textContent = isZh ? `${opt.zh} (${opt.ko})` : `${opt.ko} (${opt.zh})`;
-        if (selectedValue === opt.ko || selectedValue === opt.zh) {
-          option.selected = true;
-        }
+        if (selectedValue === opt.ko || selectedValue === opt.zh) option.selected = true;
         select.appendChild(option);
       });
     }
@@ -1291,6 +1021,7 @@
     function applyI18n() {
       const isZh = state.mode === 'chinese';
       document.documentElement.lang = isZh ? 'zh-CN' : 'ko';
+      document.getElementById('backPortalBtn').textContent = t('backPortal');
 
       document.getElementById('langKoBtn').className = isZh
         ? 'px-3 py-1.5 text-xs font-semibold rounded-lg transition text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700'
@@ -1352,24 +1083,19 @@
       document.getElementById('cancelRenameBtn').textContent = t('cancelBtn');
       document.getElementById('confirmRenameBtn').textContent = t('saveBtn');
 
-      const currentPos = document.getElementById('entryPos').value;
-      renderPosOptions(currentPos);
+      renderPosOptions(document.getElementById('entryPos').value);
     }
 
     function renderPages() {
       const container = document.getElementById('pageTabs');
       container.innerHTML = '';
-
       state.pages.forEach((page, idx) => {
         const isActive = page.id === state.activePageId;
         const wrap = document.createElement('div');
         wrap.draggable = true;
         wrap.className = `inline-flex items-center gap-1 rounded-xl border px-2 py-1 text-xs font-semibold transition ${
-          isActive
-            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
-            : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+          isActive ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
         }`;
-
         wrap.addEventListener('dragstart', () => { draggedPageId = page.id; });
         wrap.addEventListener('dragover', (e) => e.preventDefault());
         wrap.addEventListener('drop', (e) => {
@@ -1380,48 +1106,25 @@
           if (from < 0 || to < 0) return;
           const [moved] = state.pages.splice(from, 1);
           state.pages.splice(to, 0, moved);
-          saveState();
-          renderPages();
+          saveState(); renderPages();
         });
 
         const tabBtn = document.createElement('button');
-        tabBtn.type = 'button';
-        tabBtn.className = 'px-1.5 py-0.5 text-left';
+        tabBtn.type = 'button'; tabBtn.className = 'px-1.5 py-0.5 text-left';
         tabBtn.textContent = `${page.name} (${page.entries.length})`;
-        tabBtn.addEventListener('click', () => {
-          state.activePageId = page.id;
-          saveState();
-          renderPages();
-          renderEntries();
-        });
+        tabBtn.addEventListener('click', () => { state.activePageId = page.id; saveState(); renderPages(); renderEntries(); });
 
         const leftBtn = document.createElement('button');
-        leftBtn.type = 'button';
-        leftBtn.textContent = '←';
-        leftBtn.disabled = idx === 0;
+        leftBtn.type = 'button'; leftBtn.textContent = '←'; leftBtn.disabled = idx === 0;
         leftBtn.className = 'px-1 opacity-75 hover:opacity-100 disabled:opacity-25';
-        leftBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          [state.pages[idx - 1], state.pages[idx]] = [state.pages[idx], state.pages[idx - 1]];
-          saveState();
-          renderPages();
-        });
+        leftBtn.addEventListener('click', (e) => { e.stopPropagation(); [state.pages[idx - 1], state.pages[idx]] = [state.pages[idx], state.pages[idx - 1]]; saveState(); renderPages(); });
 
         const rightBtn = document.createElement('button');
-        rightBtn.type = 'button';
-        rightBtn.textContent = '→';
-        rightBtn.disabled = idx === state.pages.length - 1;
+        rightBtn.type = 'button'; rightBtn.textContent = '→'; rightBtn.disabled = idx === state.pages.length - 1;
         rightBtn.className = 'px-1 opacity-75 hover:opacity-100 disabled:opacity-25';
-        rightBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          [state.pages[idx + 1], state.pages[idx]] = [state.pages[idx], state.pages[idx + 1]];
-          saveState();
-          renderPages();
-        });
+        rightBtn.addEventListener('click', (e) => { e.stopPropagation(); [state.pages[idx + 1], state.pages[idx]] = [state.pages[idx], state.pages[idx + 1]]; saveState(); renderPages(); });
 
-        wrap.appendChild(tabBtn);
-        wrap.appendChild(leftBtn);
-        wrap.appendChild(rightBtn);
+        wrap.appendChild(tabBtn); wrap.appendChild(leftBtn); wrap.appendChild(rightBtn);
         container.appendChild(wrap);
       });
     }
@@ -1429,12 +1132,10 @@
     function parseImportedData(text) {
       const trimmed = text.trim();
       if (!trimmed) throw new Error('Empty');
-
       if (trimmed.startsWith('<')) {
         const doc = new DOMParser().parseFromString(trimmed, 'text/xml');
         if (doc.querySelector('parsererror')) throw new Error('XML parse error');
-        const dictEl = doc.querySelector('dictionary');
-        const mode = dictEl?.getAttribute('mode') === 'chinese' ? 'chinese' : 'korean';
+        const mode = doc.querySelector('dictionary')?.getAttribute('mode') === 'chinese' ? 'chinese' : 'korean';
         const pages = Array.from(doc.querySelectorAll('dictionary > page')).map((pEl, i) => ({
           id: pEl.getAttribute('id') || `page-imp-${Date.now()}-${i}`,
           name: pEl.getAttribute('name') || `Page ${i + 1}`,
@@ -1451,7 +1152,6 @@
         }));
         return { mode, pages };
       }
-
       const data = JSON.parse(trimmed);
       const rawPages = Array.isArray(data.pages) ? data.pages : Array.isArray(data) ? data : null;
       if (!rawPages) throw new Error('Invalid JSON');
@@ -1473,77 +1173,40 @@
       return { mode, pages };
     }
 
-    // Event bindings
     document.getElementById('nameLabelToggleBtn').addEventListener('click', () => {
       const wrap = document.getElementById('aliasInputWrap');
       const willOpen = wrap.classList.contains('hidden');
       setAliasInputOpen(willOpen);
-      if (willOpen) {
-        document.getElementById('entryAliases').focus();
-      }
+      if (willOpen) document.getElementById('entryAliases').focus();
     });
 
     WIKI_FIELD_IDS.forEach((id) => {
       const ta = document.getElementById(id);
-      ta.addEventListener('input', () => {
-        updateEditorWikiBackdrop(ta);
-        updateWikiPopover(ta);
-      });
+      ta.addEventListener('input', () => { updateEditorWikiBackdrop(ta); updateWikiPopover(ta); });
       ta.addEventListener('scroll', () => updateEditorWikiBackdrop(ta));
       ta.addEventListener('click', () => updateWikiPopover(ta));
-      ta.addEventListener('keyup', (e) => {
-        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) {
-          updateWikiPopover(ta);
-        }
-      });
-      ta.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') hideWikiPopover();
-      });
-      ta.addEventListener('blur', () => {
-        setTimeout(() => {
-          if (!document.getElementById('wikiSuggestPopover').matches(':hover')) {
-            hideWikiPopover();
-          }
-        }, 120);
-      });
+      ta.addEventListener('keyup', (e) => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) updateWikiPopover(ta); });
+      ta.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideWikiPopover(); });
+      ta.addEventListener('blur', () => setTimeout(() => { if (!document.getElementById('wikiSuggestPopover').matches(':hover')) hideWikiPopover(); }, 120));
     });
 
     document.addEventListener('click', (e) => {
       const pop = document.getElementById('wikiSuggestPopover');
-      if (pop.classList.contains('hidden')) return;
-      if (pop.contains(e.target)) return;
+      if (pop.classList.contains('hidden') || pop.contains(e.target)) return;
       if (WIKI_FIELD_IDS.some((id) => document.getElementById(id).contains(e.target))) return;
       hideWikiPopover();
     });
 
-    document.getElementById('langKoBtn').addEventListener('click', () => {
-      state.mode = 'korean';
-      saveState();
-      applyI18n();
-      renderEntries();
-    });
-
-    document.getElementById('langZhBtn').addEventListener('click', () => {
-      state.mode = 'chinese';
-      saveState();
-      applyI18n();
-      renderEntries();
-    });
-
-    document.getElementById('themeToggleBtn').addEventListener('click', () => {
-      document.documentElement.classList.toggle('dark');
-      syncAllWikiBackdrops();
-    });
+    document.getElementById('langKoBtn').addEventListener('click', () => { state.mode = 'korean'; saveState(); applyI18n(); renderEntries(); });
+    document.getElementById('langZhBtn').addEventListener('click', () => { state.mode = 'chinese'; saveState(); applyI18n(); renderEntries(); });
+    document.getElementById('themeToggleBtn').addEventListener('click', () => { document.documentElement.classList.toggle('dark'); syncAllWikiBackdrops(); });
 
     document.getElementById('addPageBtn').addEventListener('click', () => {
       const id = `page-${Date.now()}`;
       const name = state.mode === 'chinese' ? `页面 ${state.pages.length + 1}` : `페이지 ${state.pages.length + 1}`;
       state.pages.push({ id, name, entries: [] });
       state.activePageId = id;
-      saveState();
-      renderPages();
-      renderEntries();
-      showToast(t('pageAdded'));
+      saveState(); renderPages(); renderEntries(); showToast(t('pageAdded'));
     });
 
     document.getElementById('renamePageBtn').addEventListener('click', () => {
@@ -1551,114 +1214,63 @@
       document.getElementById('renameModal').classList.remove('hidden');
       document.getElementById('renameInput').focus();
     });
-
-    document.getElementById('cancelRenameBtn').addEventListener('click', () => {
-      document.getElementById('renameModal').classList.add('hidden');
-    });
-
+    document.getElementById('cancelRenameBtn').addEventListener('click', () => document.getElementById('renameModal').classList.add('hidden'));
     document.getElementById('confirmRenameBtn').addEventListener('click', () => {
       const val = document.getElementById('renameInput').value.trim();
       if (!val) return;
       getActivePage().name = val;
-      saveState();
-      renderPages();
-      document.getElementById('renameModal').classList.add('hidden');
-      showToast(t('pageRenamed'));
+      saveState(); renderPages(); document.getElementById('renameModal').classList.add('hidden'); showToast(t('pageRenamed'));
     });
 
     document.getElementById('deletePageBtn').addEventListener('click', () => {
-      if (state.pages.length <= 1) {
-        showToast(t('cannotDeleteLastPage'));
-        return;
-      }
+      if (state.pages.length <= 1) { showToast(t('cannotDeleteLastPage')); return; }
       state.pages = state.pages.filter((p) => p.id !== state.activePageId);
       state.activePageId = state.pages[0].id;
-      saveState();
-      renderPages();
-      renderEntries();
-      showToast(t('pageDeleted'));
+      saveState(); renderPages(); renderEntries(); showToast(t('pageDeleted'));
     });
 
     document.getElementById('resetFormBtn').addEventListener('click', resetForm);
 
     document.getElementById('entryForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      hideWikiPopover();
+      e.preventDefault(); hideWikiPopover();
       const name = document.getElementById('entryName').value.trim();
       const pos = document.getElementById('entryPos').value.trim();
       const meaning = document.getElementById('entryMeaning').value.trim();
-
-      if (!name || !pos || !meaning) {
-        showToast(t('requiredError'));
-        return;
-      }
+      if (!name || !pos || !meaning) { showToast(t('requiredError')); return; }
 
       const aliases = parseCsv(document.getElementById('entryAliases').value);
       const example = document.getElementById('entryExample').value.trim();
       const synonyms = parseCsv(document.getElementById('entrySynonyms').value);
       const caveats = parseCsv(document.getElementById('entryCaveats').value);
-
       const page = getActivePage();
       const editingId = document.getElementById('editingEntryId').value;
 
       if (editingId) {
         const entry = page.entries.find((x) => x.id === editingId);
-        if (entry) {
-          entry.name = name;
-          entry.aliases = aliases;
-          entry.pos = pos;
-          entry.meaning = meaning;
-          entry.example = example;
-          entry.synonyms = synonyms;
-          entry.caveats = caveats;
-        }
+        if (entry) Object.assign(entry, { name, aliases, pos, meaning, example, synonyms, caveats });
         showToast(t('entryUpdated'));
       } else {
-        page.entries.unshift({
-          id: `entry-${Date.now()}`,
-          name,
-          aliases,
-          pos,
-          meaning,
-          example,
-          synonyms,
-          caveats
-        });
+        page.entries.unshift({ id: `entry-${Date.now()}`, name, aliases, pos, meaning, example, synonyms, caveats });
         showToast(t('entryAdded'));
       }
 
-      saveState();
-      resetForm();
-      renderPages();
-      renderEntries();
+      saveState(); resetForm(); renderPages(); renderEntries();
     });
 
     document.getElementById('searchInput').addEventListener('input', renderEntries);
     document.getElementById('searchAllPages').addEventListener('change', renderEntries);
-
     document.getElementById('exportJsonBtn').addEventListener('click', () => openExportModal('json'));
     document.getElementById('exportXmlBtn').addEventListener('click', () => openExportModal('xml'));
-    document.getElementById('closeExportModalBtn').addEventListener('click', () => {
-      document.getElementById('exportModal').classList.add('hidden');
-    });
-    document.querySelectorAll('input[name="exportScope"]').forEach((r) => {
-      r.addEventListener('change', renderExportModal);
-    });
+    document.getElementById('closeExportModalBtn').addEventListener('click', () => document.getElementById('exportModal').classList.add('hidden'));
+    document.querySelectorAll('input[name="exportScope"]').forEach((r) => r.addEventListener('change', renderExportModal));
 
     document.getElementById('copyExportBtn').addEventListener('click', async () => {
       const ta = document.getElementById('exportOutput');
-      const text = ta.value;
       try {
-        if (navigator.clipboard?.writeText) {
-          await navigator.clipboard.writeText(text);
-        } else {
-          ta.select();
-          document.execCommand('copy');
-        }
+        if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(ta.value);
+        else { ta.select(); document.execCommand('copy'); }
         showToast(t('copied'));
-      } catch {
-        showToast(t('copyFailed'));
-      }
+      } catch { showToast(t('copyFailed')); }
     });
 
     document.getElementById('downloadExportBtn').addEventListener('click', () => {
@@ -1667,58 +1279,37 @@
       const blob = new Blob([content], { type: isJson ? 'application/json' : 'application/xml' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = isJson ? 'dictionary.json' : 'dictionary.xml';
-      a.click();
-      URL.revokeObjectURL(url);
+      a.href = url; a.download = isJson ? 'dictionary-ko-zh.json' : 'dictionary-ko-zh.xml';
+      a.click(); URL.revokeObjectURL(url);
     });
 
-    document.getElementById('openImportBtn').addEventListener('click', () => {
-      document.getElementById('importModal').classList.remove('hidden');
-    });
-    document.getElementById('closeImportModalBtn').addEventListener('click', () => {
-      document.getElementById('importModal').classList.add('hidden');
-    });
-    document.getElementById('cancelImportBtn').addEventListener('click', () => {
-      document.getElementById('importModal').classList.add('hidden');
-    });
+    document.getElementById('openImportBtn').addEventListener('click', () => document.getElementById('importModal').classList.remove('hidden'));
+    document.getElementById('closeImportModalBtn').addEventListener('click', () => document.getElementById('importModal').classList.add('hidden'));
+    document.getElementById('cancelImportBtn').addEventListener('click', () => document.getElementById('importModal').classList.add('hidden'));
 
     document.getElementById('executeImportBtn').addEventListener('click', () => {
       try {
         const parsed = parseImportedData(document.getElementById('importTextarea').value);
         const merge = document.getElementById('importMergeCheckbox').checked;
-        if (merge) {
-          state.pages.push(...parsed.pages);
-        } else {
-          state.pages = parsed.pages.length ? parsed.pages : createSampleState().pages;
-          state.activePageId = state.pages[0].id;
-        }
+        if (merge) state.pages.push(...parsed.pages);
+        else { state.pages = parsed.pages.length ? parsed.pages : createSampleState().pages; state.activePageId = state.pages[0].id; }
         state.mode = parsed.mode;
         saveState();
         document.getElementById('importModal').classList.add('hidden');
         document.getElementById('importTextarea').value = '';
         document.getElementById('importFileInput').value = '';
-        resetForm();
-        renderPages();
-        renderEntries();
-        applyI18n();
-        showToast(t('importSuccess'));
-      } catch {
-        showToast(t('importError'));
-      }
+        resetForm(); renderPages(); renderEntries(); applyI18n(); showToast(t('importSuccess'));
+      } catch { showToast(t('importError')); }
     });
 
     document.getElementById('importFileInput').addEventListener('change', (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        document.getElementById('importTextarea').value = String(reader.result || '');
-      };
+      reader.onload = () => { document.getElementById('importTextarea').value = String(reader.result || ''); };
       reader.readAsText(file);
     });
 
-    // Initial render
     applyI18n();
     syncAllWikiBackdrops();
     renderPages();
