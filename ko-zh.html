@@ -37,7 +37,6 @@
     .dark .wiki-bracket-blue { color: #38bdf8; background: rgba(56, 189, 248, 0.18); }
     .wiki-math-green { color: #059669; background: rgba(16, 185, 129, 0.12); border-radius: 0.25rem; }
     .dark .wiki-math-green { color: #34d399; background: rgba(52, 211, 153, 0.16); }
-    .wiki-math-block { display: block; margin: 0.25rem 0; text-align: center; }
   </style>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors">
@@ -622,10 +621,17 @@
           const display = src.startsWith('$$', openIdx);
           const delimiterLength = display ? 2 : 1;
           const closeIdx = src.indexOf(display ? '$$' : '$', openIdx + delimiterLength);
-          if (closeIdx === -1) { backdrop.appendChild(document.createTextNode(src.slice(cursor))); break; }
+          if (closeIdx === -1) {
+            if (openIdx > cursor) backdrop.appendChild(document.createTextNode(src.slice(cursor, openIdx)));
+            const span = document.createElement('span');
+            span.className = 'wiki-math-green';
+            span.textContent = src.slice(openIdx);
+            backdrop.appendChild(span);
+            break;
+          }
           if (openIdx > cursor) backdrop.appendChild(document.createTextNode(src.slice(cursor, openIdx)));
           const span = document.createElement('span');
-          span.className = display ? 'wiki-math-green wiki-math-block' : 'wiki-math-green';
+          span.className = 'wiki-math-green';
           span.textContent = src.slice(openIdx, closeIdx + delimiterLength);
           backdrop.appendChild(span);
           cursor = closeIdx + delimiterLength;
