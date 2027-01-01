@@ -84,6 +84,30 @@
       background: rgba(52, 211, 153, 0.16);
     }
 
+    .wiki-latex-popup {
+      position: absolute;
+      z-index: 20;
+      max-width: min(32rem, calc(100vw - 2rem));
+      padding: 0.5rem 0.75rem;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 0.75rem;
+      background: #fff;
+      color: #0f172a;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+      pointer-events: none;
+    }
+
+    .dark .wiki-latex-popup {
+      background: #0f172a;
+      color: #f8fafc;
+    }
+
+    .wiki-latex-popup .wiki-math-block {
+      display: block;
+      margin: 0.25rem 0;
+      text-align: center;
+    }
+
   </style>
 </head>
 
@@ -835,6 +859,8 @@
           if (openIdx > cursor) backdrop.appendChild(document.createTextNode(src.slice(cursor, openIdx)));
           const span = document.createElement('span');
           span.className = 'wiki-math-green';
+          span.dataset.latex = src.slice(openIdx + delimiterLength, closeIdx);
+          span.dataset.display = String(display);
           span.textContent = src.slice(openIdx, closeIdx + delimiterLength);
           backdrop.appendChild(span);
           cursor = closeIdx + delimiterLength;
@@ -868,6 +894,52 @@
 
       backdrop.scrollTop = textarea.scrollTop;
       backdrop.scrollLeft = textarea.scrollLeft;
+      updateEditorLatexPopups(textarea, backdrop);
+    }
+
+    function updateEditorLatexPopups(textarea, backdrop) {
+      const editor = textarea.closest('.wiki-editor-wrap');
+      if (!editor) return;
+      editor.querySelectorAll('.wiki-latex-popup').forEach((popup) => popup.remove());
+      const editorRect = editor.getBoundingClientRect();
+
+      backdrop.querySelectorAll('.wiki-math-green[data-latex]').forEach((source) => {
+        const display = source.dataset.display === 'true';
+        const popup = document.createElement('div');
+        popup.className = 'wiki-latex-popup';
+        popup.setAttribute('aria-hidden', 'true');
+        const math = document.createElement(display ? 'div' : 'span');
+        if (display) math.className = 'wiki-math-block';
+        const formula = source.dataset.latex || '';
+        try {
+          if (window.katex) {
+            math.innerHTML = katex.renderToString(formula, {
+              throwOnError: false,
+              displayMode: display,
+              strict: false
+            });
+          } else {
+            math.textContent = `${display ? '$$' : '$'}${formula}${display ? '$$' : '$'}`;
+          }
+        } catch {
+          math.textContent = `${display ? '$$' : '$'}${formula}${display ? '$$' : '$'}`;
+        }
+        popup.appendChild(math);
+        editor.appendChild(popup);
+
+        const sourceText = source.firstChild;
+        if (!sourceText) {
+          popup.remove();
+          return;
+        }
+        const range = document.createRange();
+        range.setStart(sourceText, 0);
+        range.setEnd(sourceText, display ? 2 : 1);
+        const anchorRect = range.getBoundingClientRect();
+        const left = anchorRect.left - editorRect.left;
+        popup.style.left = `${Math.max(0, Math.min(left, editor.clientWidth - popup.offsetWidth))}px`;
+        popup.style.top = `${anchorRect.top - editorRect.top - popup.offsetHeight - 6}px`;
+      });
     }
 
     function syncAllWikiBackdrops() {
