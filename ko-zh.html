@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dictionary Maker / 사전·词典制作器</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -33,6 +35,9 @@
     .dark .wiki-textarea { caret-color: #f8fafc; }
     .wiki-bracket-blue { color: #0284c7; background: rgba(14, 165, 233, 0.14); border-radius: 0.25rem; }
     .dark .wiki-bracket-blue { color: #38bdf8; background: rgba(56, 189, 248, 0.18); }
+    .wiki-math-green { color: #059669; background: rgba(16, 185, 129, 0.12); border-radius: 0.25rem; }
+    .dark .wiki-math-green { color: #34d399; background: rgba(52, 211, 153, 0.16); }
+    .wiki-math-block { display: block; margin: 0.25rem 0; text-align: center; }
   </style>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors">
@@ -585,6 +590,16 @@
       return out;
     }
 
+    function unescapeMath(text) {
+      return String(text ?? '').replace(/\\\$/g, '$');
+    }
+
+    function isEscapedDollar(text, index) {
+      let backslashes = 0;
+      for (let i = index - 1; i >= 0 && text[i] === '\\'; i--) backslashes++;
+      return backslashes % 2 === 1;
+    }
+
     function updateEditorWikiBackdrop(textarea) {
       const backdrop = document.getElementById(`${textarea.id}Backdrop`);
       if (!backdrop) return;
@@ -592,9 +607,30 @@
       backdrop.innerHTML = '';
       let cursor = 0;
       while (cursor < src.length) {
-        const openIdx = src.indexOf('[', cursor);
+        const bracketIdx = src.indexOf('[', cursor);
+        const dollarIdx = src.indexOf('$', cursor);
+        let openIdx = bracketIdx;
+        let delimiterType = '[';
+        if (dollarIdx !== -1 && (bracketIdx === -1 || dollarIdx < bracketIdx)) {
+          openIdx = dollarIdx;
+          delimiterType = '$';
+        }
         if (openIdx === -1) { backdrop.appendChild(document.createTextNode(src.slice(cursor))); break; }
-        if (isEscapedAt(src, openIdx)) { backdrop.appendChild(document.createTextNode(src.slice(cursor, openIdx + 1))); cursor = openIdx + 1; continue; }
+        if (delimiterType === '[' && isEscapedAt(src, openIdx)) { backdrop.appendChild(document.createTextNode(src.slice(cursor, openIdx + 1))); cursor = openIdx + 1; continue; }
+        if (delimiterType === '$' && isEscapedDollar(src, openIdx)) { backdrop.appendChild(document.createTextNode(src.slice(cursor, openIdx + 1))); cursor = openIdx + 1; continue; }
+        if (delimiterType === '$') {
+          const display = src.startsWith('$$', openIdx);
+          const delimiterLength = display ? 2 : 1;
+          const closeIdx = src.indexOf(display ? '$$' : '$', openIdx + delimiterLength);
+          if (closeIdx === -1) { backdrop.appendChild(document.createTextNode(src.slice(cursor))); break; }
+          if (openIdx > cursor) backdrop.appendChild(document.createTextNode(src.slice(cursor, openIdx)));
+          const span = document.createElement('span');
+          span.className = display ? 'wiki-math-green wiki-math-block' : 'wiki-math-green';
+          span.textContent = src.slice(openIdx, closeIdx + delimiterLength);
+          backdrop.appendChild(span);
+          cursor = closeIdx + delimiterLength;
+          continue;
+        }
         let closeIdx = -1;
         for (let i = openIdx + 1; i < src.length; i++) {
           if (src[i] === ']' && !isEscapedAt(src, i)) { closeIdx = i; break; }
@@ -648,19 +684,58 @@
       flush();
     }
 
+    function appendLatexText(container, text, searchQuery = '') {
+      const src = String(text ?? '');
+      let cursor = 0;
+      while (cursor < src.length) {
+        const openIdx = src.indexOf('$', cursor);
+        if (openIdx === -1 || isEscapedDollar(src, openIdx)) {
+          if (openIdx === -1) {
+            appendHighlightedText(container, unescapeMath(src.slice(cursor)), searchQuery);
+            break;
+          }
+          appendHighlightedText(container, unescapeMath(src.slice(cursor, openIdx + 1)), searchQuery);
+          cursor = openIdx + 1;
+          continue;
+        }
+        const display = src.startsWith('$$', openIdx);
+        const delimiterLength = display ? 2 : 1;
+        const closeIdx = src.indexOf(display ? '$$' : '$', openIdx + delimiterLength);
+        if (closeIdx === -1) {
+          appendHighlightedText(container, unescapeMath(src.slice(cursor)), searchQuery);
+          break;
+        }
+        if (openIdx > cursor) appendHighlightedText(container, unescapeMath(src.slice(cursor, openIdx)), searchQuery);
+        const formula = src.slice(openIdx + delimiterLength, closeIdx);
+        const math = document.createElement('span');
+        if (display) math.className = 'wiki-math-block';
+        try {
+          if (window.katex) {
+            math.innerHTML = katex.renderToString(formula, { throwOnError: false, displayMode: display, strict: false });
+          } else {
+            math.textContent = `${display ? '$$' : '$'}${formula}${display ? '$$' : '$'}`;
+          }
+        } catch {
+          math.textContent = `${display ? '$$' : '$'}${formula}${display ? '$$' : '$'}`;
+        }
+        container.appendChild(math);
+        cursor = closeIdx + delimiterLength;
+      }
+    }
+
     function appendWikiFormattedText(container, text, searchQuery = '') {
       const src = String(text ?? '');
       let cursor = 0;
       while (cursor < src.length) {
         const openIdx = src.indexOf('[', cursor);
-        if (openIdx === -1) { appendHighlightedText(container, unescapeBrackets(src.slice(cursor)), searchQuery); break; }
-        if (isEscapedAt(src, openIdx)) { appendHighlightedText(container, unescapeBrackets(src.slice(cursor, openIdx + 1)), searchQuery); cursor = openIdx + 1; continue; }
+        if (openIdx === -1) { appendLatexText(container, unescapeBrackets(src.slice(cursor)), searchQuery); break; }
+        if (isEscapedAt(src, openIdx)) { appendLatexText(container, unescapeBrackets(src.slice(cursor, openIdx + 1)), searchQuery); cursor = openIdx + 1; continue; }
         let closeIdx = -1;
         for (let i = openIdx + 1; i < src.length; i++) {
           if (src[i] === ']' && !isEscapedAt(src, i)) { closeIdx = i; break; }
         }
-        if (closeIdx === -1) { appendHighlightedText(container, unescapeBrackets(src.slice(cursor)), searchQuery); break; }
-        if (openIdx > cursor) appendHighlightedText(container, unescapeBrackets(src.slice(cursor, openIdx)), searchQuery);
+        if (closeIdx === -1) { appendLatexText(container, unescapeBrackets(src.slice(cursor)), searchQuery); break; }
+        if (openIdx > cursor) appendLatexText(container, unescapeBrackets(src.slice(cursor, openIdx)), searchQuery);
         const inner = unescapeBrackets(src.slice(openIdx + 1, closeIdx)).trim();
         if (inner) {
           const found = findEntryByTarget(inner);
@@ -673,7 +748,7 @@
           linkBtn.title = found ? `${found.page.name} / ${found.entry.name}` : t('linkNotFound');
           linkBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); navigateToEntryTarget(inner); });
           container.appendChild(linkBtn);
-        } else { appendHighlightedText(container, '[]', searchQuery); }
+        } else { appendLatexText(container, '[]', searchQuery); }
         cursor = closeIdx + 1;
       }
     }
