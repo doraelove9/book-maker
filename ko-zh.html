@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,7 +10,9 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap"
+    rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -24,35 +27,96 @@
     };
   </script>
   <style>
-    .wiki-editor-wrap { position: relative; }
+    .wiki-editor-wrap {
+      position: relative;
+    }
+
     .wiki-backdrop {
-      position: absolute; inset: 0; padding: 0.625rem 0.875rem;
-      font-size: 0.875rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word;
-      overflow: hidden; pointer-events: none; color: #0f172a; border-radius: 0.75rem;
+      position: absolute;
+      inset: 0;
+      padding: 0.625rem 0.875rem;
+      font-size: 0.875rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow: hidden;
+      pointer-events: none;
+      color: #0f172a;
+      border-radius: 0.75rem;
     }
-    .dark .wiki-backdrop { color: #f8fafc; }
-    .wiki-textarea { position: relative; background: transparent !important; color: transparent; caret-color: #0f172a; }
-    .dark .wiki-textarea { caret-color: #f8fafc; }
-    .wiki-bracket-blue { color: #0284c7; background: rgba(14, 165, 233, 0.14); border-radius: 0.25rem; }
-    .dark .wiki-bracket-blue { color: #38bdf8; background: rgba(56, 189, 248, 0.18); }
-    .wiki-math-green { color: #059669; background: rgba(16, 185, 129, 0.12); border-radius: 0.25rem; }
-    .dark .wiki-math-green { color: #34d399; background: rgba(52, 211, 153, 0.16); }
+
+    .dark .wiki-backdrop {
+      color: #f8fafc;
+    }
+
+    .wiki-textarea {
+      position: relative;
+      background: transparent !important;
+      color: transparent;
+      caret-color: #0f172a;
+    }
+
+    .dark .wiki-textarea {
+      caret-color: #f8fafc;
+    }
+
+    .wiki-bracket-blue {
+      color: #0284c7;
+      background: rgba(14, 165, 233, 0.14);
+      border-radius: 0.25rem;
+    }
+
+    .dark .wiki-bracket-blue {
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.18);
+    }
+
+    .wiki-math-green {
+      color: #059669;
+      background: rgba(16, 185, 129, 0.12);
+      border-radius: 0.25rem;
+    }
+
+    .dark .wiki-math-green {
+      color: #34d399;
+      background: rgba(52, 211, 153, 0.16);
+    }
+
     .wiki-latex-popup {
-      position: absolute; z-index: 20; max-width: min(32rem, calc(100vw - 2rem));
-      padding: 0.5rem 0.75rem; border: 1px solid rgba(16, 185, 129, 0.35);
-      border-radius: 0.75rem; background: #fff; color: #0f172a;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18); pointer-events: none;
+      position: absolute;
+      z-index: 20;
+      max-width: min(32rem, calc(100vw - 2rem));
+      padding: 0.5rem 0.75rem;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 0.75rem;
+      background: #fff;
+      color: #0f172a;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+      pointer-events: none;
     }
-    .dark .wiki-latex-popup { background: #0f172a; color: #f8fafc; }
-    .wiki-latex-popup .wiki-math-block { display: block; margin: 0.25rem 0; text-align: center; }
+
+    .dark .wiki-latex-popup {
+      background: #0f172a;
+      color: #f8fafc;
+    }
+
+    .wiki-latex-popup .wiki-math-block {
+      display: block;
+      margin: 0.25rem 0;
+      text-align: center;
+    }
   </style>
 </head>
+
 <body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors">
   <!-- Top Bar -->
-  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur">
+  <header
+    class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <a href="./index.html" class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-sm" title="Portal">사</a>
+        <a href="./index.html"
+          class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-sm"
+          title="Portal">사</a>
         <div>
           <h1 id="appTitle" class="text-lg font-bold tracking-tight">사전 메이커</h1>
           <p id="appSubtitle" class="text-xs text-slate-500 dark:text-slate-400">JSON / XML 지원 · 다중 페이지 사전 제작</p>
@@ -60,33 +124,51 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <a id="backPortalBtn" href="./index.html" class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+        <a id="backPortalBtn" href="./index.html"
+          class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
           ← 포털
         </a>
 
         <!-- Language Switcher -->
-        <div class="inline-flex rounded-xl p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" role="group" aria-label="Language">
-          <button id="langKoBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition bg-indigo-600 text-white">한국어</button>
-          <button id="langZhBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700">中文</button>
-          <a href="./ja-en.html" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition text-indigo-700 dark:text-indigo-300 hover:bg-white/60 dark:hover:bg-slate-700">日本語/EN</a>
+        <div
+          class="inline-flex rounded-xl p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+          role="group" aria-label="Language">
+          <button id="langKoBtn" type="button"
+            class="px-3 py-1.5 text-xs font-semibold rounded-lg transition bg-indigo-600 text-white">한국어</button>
+          <button id="langZhBtn" type="button"
+            class="px-3 py-1.5 text-xs font-semibold rounded-lg transition text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700">中文</button>
+          <a href="./ja-en.html"
+            class="px-3 py-1.5 text-xs font-semibold rounded-lg transition text-indigo-700 dark:text-indigo-300 hover:bg-white/60 dark:hover:bg-slate-700">日本語/EN</a>
         </div>
 
         <!-- Import / Export Buttons -->
-        <button id="openImportBtn" type="button" class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition">가져오기 (JSON/XML)</button>
-        <button id="exportJsonBtn" type="button" class="px-3 py-2 text-xs font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-500 transition shadow-sm">JSON 내보내기</button>
-        <button id="exportXmlBtn" type="button" class="px-3 py-2 text-xs font-semibold rounded-xl bg-emerald-600 text-white hover:bg-emerald-500 transition shadow-sm">XML 내보내기</button>
+        <button id="openImportBtn" type="button"
+          class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition">가져오기
+          (JSON/XML)</button>
+        <button id="exportJsonBtn" type="button"
+          class="px-3 py-2 text-xs font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-500 transition shadow-sm">JSON
+          내보내기</button>
+        <button id="exportXmlBtn" type="button"
+          class="px-3 py-2 text-xs font-semibold rounded-xl bg-emerald-600 text-white hover:bg-emerald-500 transition shadow-sm">XML
+          내보내기</button>
 
         <!-- Theme Toggle -->
-        <button id="themeToggleBtn" type="button" class="p-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition" title="Theme">🌓</button>
+        <button id="themeToggleBtn" type="button"
+          class="p-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition"
+          title="Theme">🌓</button>
       </div>
     </div>
   </header>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 text-white px-4 py-3 text-sm shadow-xl border border-slate-700"></div>
+  <div id="toast"
+    class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 text-white px-4 py-3 text-sm shadow-xl border border-slate-700">
+  </div>
 
   <!-- Bracket Autocomplete Popover -->
-  <div id="wikiSuggestPopover" class="fixed z-50 hidden w-72 max-h-64 overflow-y-auto rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl p-1.5 space-y-0.5"></div>
+  <div id="wikiSuggestPopover"
+    class="fixed z-50 hidden w-72 max-h-64 overflow-y-auto rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl p-1.5 space-y-0.5">
+  </div>
 
   <!-- Main Content -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
@@ -98,9 +180,15 @@
           <span id="reorderHint" class="text-xs text-slate-400">드래그 또는 화살표로 순서 변경</span>
         </div>
         <div class="flex items-center gap-2">
-          <button id="addPageBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-500 transition">+ 페이지 추가</button>
-          <button id="renamePageBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition">이름 변경</button>
-          <button id="deletePageBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">페이지 삭제</button>
+          <button id="addPageBtn" type="button"
+            class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-500 transition">+
+            페이지 추가</button>
+          <button id="renamePageBtn" type="button"
+            class="px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition">이름
+            변경</button>
+          <button id="deletePageBtn" type="button"
+            class="px-3 py-1.5 text-xs font-semibold rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">페이지
+            삭제</button>
         </div>
       </div>
       <div id="pageTabs" class="flex flex-wrap gap-2"></div>
@@ -109,10 +197,12 @@
     <!-- Grid: Form + Entries -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <!-- Entry Form -->
-      <section class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+      <section
+        class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
         <div class="flex items-center justify-between mb-4">
           <h2 id="formTitle" class="text-base font-bold">항목 추가</h2>
-          <button id="resetFormBtn" type="button" class="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 underline">초기화</button>
+          <button id="resetFormBtn" type="button"
+            class="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 underline">초기화</button>
         </div>
 
         <form id="entryForm" class="space-y-4" novalidate>
@@ -120,19 +210,34 @@
 
           <div>
             <div class="flex items-center justify-between mb-1">
-              <button id="nameLabelToggleBtn" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold hover:text-indigo-600 dark:hover:text-indigo-400 transition cursor-pointer">
+              <button id="nameLabelToggleBtn" type="button"
+                class="inline-flex items-center gap-1.5 text-xs font-semibold hover:text-indigo-600 dark:hover:text-indigo-400 transition cursor-pointer">
                 <span id="labelName">표제어</span>
                 <span class="text-rose-500">*</span>
-                <span id="aliasToggleBadge" class="px-1.5 py-0.5 rounded-md text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">+ 발음/별칭</span>
+                <span id="aliasToggleBadge"
+                  class="px-1.5 py-0.5 rounded-md text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">+
+                  발음/별칭</span>
               </button>
             </div>
-            <textarea id="entryName" rows="1" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            <div
+              class="wiki-editor-wrap rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus-within:ring-2 focus-within:ring-indigo-500">
+              <div id="entryNameBackdrop" class="wiki-backdrop" aria-hidden="true"></div>
+              <textarea id="entryName" rows="1" required
+                class="wiki-textarea w-full rounded-xl px-3.5 py-2.5 text-sm focus:outline-none"></textarea>
+            </div>
 
-            <div id="aliasInputWrap" class="hidden mt-2 rounded-xl border border-indigo-200/80 dark:border-indigo-900/60 bg-indigo-50/40 dark:bg-indigo-950/20 p-2.5">
-              <label for="entryAliases" class="block text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 mb-1">
+            <div id="aliasInputWrap"
+              class="hidden mt-2 rounded-xl border border-indigo-200/80 dark:border-indigo-900/60 bg-indigo-50/40 dark:bg-indigo-950/20 p-2.5">
+              <label for="entryAliases"
+                class="block text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 mb-1">
                 <span id="labelAliases">발음·별칭 (aliases)</span>
               </label>
-              <textarea id="entryAliases" rows="1" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+              <div
+                class="wiki-editor-wrap rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus-within:ring-2 focus-within:ring-indigo-500">
+                <div id="entryAliasesBackdrop" class="wiki-backdrop" aria-hidden="true"></div>
+                <textarea id="entryAliases" rows="1"
+                  class="wiki-textarea w-full rounded-lg px-3 py-2 text-xs focus:outline-none"></textarea>
+              </div>
             </div>
           </div>
 
@@ -140,16 +245,19 @@
             <label for="entryPos" class="block text-xs font-semibold mb-1">
               <span id="labelPos">품사</span> <span class="text-rose-500">*</span>
             </label>
-            <select id="entryPos" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            <select id="entryPos" required
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
           </div>
 
           <div>
             <label for="entryMeaning" class="block text-xs font-semibold mb-1">
               <span id="labelMeaning">뜻풀이</span> <span class="text-rose-500">*</span>
             </label>
-            <div class="wiki-editor-wrap rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus-within:ring-2 focus-within:ring-indigo-500">
+            <div
+              class="wiki-editor-wrap rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus-within:ring-2 focus-within:ring-indigo-500">
               <div id="entryMeaningBackdrop" class="wiki-backdrop" aria-hidden="true"></div>
-              <textarea id="entryMeaning" rows="3" required class="wiki-textarea w-full rounded-xl px-3.5 py-2.5 text-sm focus:outline-none"></textarea>
+              <textarea id="entryMeaning" rows="3" required
+                class="wiki-textarea w-full rounded-xl px-3.5 py-2.5 text-sm focus:outline-none"></textarea>
             </div>
             <p id="wikiHint" class="mt-1 text-[11px] text-slate-400">[ ] 안에 커서를 두면 사전 링크 자동완성 (\ 로 이스케이프)</p>
           </div>
@@ -158,9 +266,11 @@
             <label for="entryExample" class="block text-xs font-semibold mb-1">
               <span id="labelExample">예문</span>
             </label>
-            <div class="wiki-editor-wrap rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus-within:ring-2 focus-within:ring-indigo-500">
+            <div
+              class="wiki-editor-wrap rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus-within:ring-2 focus-within:ring-indigo-500">
               <div id="entryExampleBackdrop" class="wiki-backdrop" aria-hidden="true"></div>
-              <textarea id="entryExample" rows="2" class="wiki-textarea w-full rounded-xl px-3.5 py-2.5 text-sm focus:outline-none"></textarea>
+              <textarea id="entryExample" rows="2"
+                class="wiki-textarea w-full rounded-xl px-3.5 py-2.5 text-sm focus:outline-none"></textarea>
             </div>
           </div>
 
@@ -168,34 +278,43 @@
             <label for="entrySynonyms" class="block text-xs font-semibold mb-1">
               <span id="labelSynonyms">유의어</span>
             </label>
-            <textarea id="entrySynonyms" rows="1" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            <textarea id="entrySynonyms" rows="1"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
           </div>
 
           <div>
             <label for="entryCaveats" class="block text-xs font-semibold mb-1">
               <span id="labelCaveats">주의사항·예외 (caveats)</span>
             </label>
-            <div class="wiki-editor-wrap rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus-within:ring-2 focus-within:ring-indigo-500">
+            <div
+              class="wiki-editor-wrap rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus-within:ring-2 focus-within:ring-indigo-500">
               <div id="entryCaveatsBackdrop" class="wiki-backdrop" aria-hidden="true"></div>
-              <textarea id="entryCaveats" rows="2" class="wiki-textarea w-full rounded-xl px-3.5 py-2.5 text-sm focus:outline-none"></textarea>
+              <textarea id="entryCaveats" rows="2"
+                class="wiki-textarea w-full rounded-xl px-3.5 py-2.5 text-sm focus:outline-none"></textarea>
             </div>
           </div>
 
-          <button id="submitEntryBtn" type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-sm transition">저장 및 추가</button>
+          <button id="submitEntryBtn" type="submit"
+            class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-sm transition">저장
+            및 추가</button>
         </form>
       </section>
 
       <!-- Entries List -->
       <section class="lg:col-span-7 space-y-4">
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div
+          class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2">
             <h2 id="entriesHeading" class="text-base font-bold">등록 항목</h2>
-            <span id="entryCountBadge" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300">0</span>
+            <span id="entryCountBadge"
+              class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300">0</span>
           </div>
           <div class="flex flex-wrap items-center gap-2 flex-1 sm:flex-initial justify-end">
-            <input id="searchInput" type="search" class="w-full sm:w-56 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input id="searchInput" type="search"
+              class="w-full sm:w-56 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 select-none">
-              <input id="searchAllPages" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <input id="searchAllPages" type="checkbox"
+                class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
               <span id="searchAllPagesLabel">전체 페이지 검색</span>
             </label>
           </div>
@@ -207,11 +326,14 @@
   </main>
 
   <!-- Export Modal -->
-  <div id="exportModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
+  <div id="exportModal"
+    class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div
+      class="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 id="exportModalTitle" class="text-lg font-bold">내보내기</h3>
-        <button id="closeExportModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+        <button id="closeExportModalBtn" type="button"
+          class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
       </div>
 
       <div class="flex flex-wrap items-center gap-4 text-sm">
@@ -225,31 +347,40 @@
         </label>
       </div>
 
-      <textarea id="exportOutput" rows="16" readonly class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-3 font-mono text-xs focus:outline-none"></textarea>
+      <textarea id="exportOutput" rows="16" readonly
+        class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-3 font-mono text-xs focus:outline-none"></textarea>
 
       <div class="flex flex-wrap justify-end gap-2">
-        <button id="copyExportBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition">복사</button>
-        <button id="downloadExportBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-500 transition">다운로드</button>
+        <button id="copyExportBtn" type="button"
+          class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition">복사</button>
+        <button id="downloadExportBtn" type="button"
+          class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-500 transition">다운로드</button>
       </div>
     </div>
   </div>
 
   <!-- Import Modal -->
-  <div id="importModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
+  <div id="importModal"
+    class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div
+      class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 id="importModalTitle" class="text-lg font-bold">JSON / XML 가져오기</h3>
-        <button id="closeImportModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+        <button id="closeImportModalBtn" type="button"
+          class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
       </div>
 
       <div>
-        <label id="importFileLabel" for="importFileInput" class="block text-xs font-semibold mb-1.5">파일에서 불러오기 (.json / .xml)</label>
-        <input id="importFileInput" type="file" accept=".json,.xml,application/json,text/xml,application/xhtml+xml" class="block w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+        <label id="importFileLabel" for="importFileInput" class="block text-xs font-semibold mb-1.5">파일에서 불러오기 (.json /
+          .xml)</label>
+        <input id="importFileInput" type="file" accept=".json,.xml,application/json,text/xml,application/xhtml+xml"
+          class="block w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
       </div>
 
       <div>
         <label id="importTextLabel" for="importTextarea" class="block text-xs font-semibold mb-1.5">또는 직접 붙여넣기</label>
-        <textarea id="importTextarea" rows="10" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-3 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        <textarea id="importTextarea" rows="10"
+          class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-3 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -258,28 +389,35 @@
           <span id="importMergeLabel">기존 페이지에 병합 (끄면 덮어쓰기)</span>
         </label>
         <div class="flex gap-2">
-          <button id="cancelImportBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold">취소</button>
-          <button id="executeImportBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-500">가져오기</button>
+          <button id="cancelImportBtn" type="button"
+            class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold">취소</button>
+          <button id="executeImportBtn" type="button"
+            class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-500">가져오기</button>
         </div>
       </div>
     </div>
   </div>
 
   <!-- Rename Modal -->
-  <div id="renameModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
+  <div id="renameModal"
+    class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div
+      class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
       <h3 id="renameModalTitle" class="text-lg font-bold">페이지 이름 변경</h3>
-      <input id="renameInput" type="text" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <input id="renameInput" type="text"
+        class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
       <div class="flex justify-end gap-2">
-        <button id="cancelRenameBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold">취소</button>
-        <button id="confirmRenameBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-500">저장</button>
+        <button id="cancelRenameBtn" type="button"
+          class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold">취소</button>
+        <button id="confirmRenameBtn" type="button"
+          class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-500">저장</button>
       </div>
     </div>
   </div>
 
   <script>
     const STORAGE_KEY = 'dictionary_maker_ko_zh_v1';
-    const WIKI_FIELD_IDS = ['entryMeaning', 'entryExample', 'entryCaveats'];
+    const WIKI_FIELD_IDS = ['entryName', 'entryAliases', 'entryMeaning', 'entryExample', 'entryCaveats'];
 
     const POS_OPTIONS = [
       { ko: '명사', zh: '名词' },
@@ -524,7 +662,7 @@
     }
 
     function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { }
     }
 
     function t(key) { return I18N[state.mode][key] || key; }
@@ -865,12 +1003,12 @@
           left.className = 'min-w-0';
           const nameSpan = document.createElement('div');
           nameSpan.className = 'font-bold text-slate-800 dark:text-slate-100 truncate';
-          nameSpan.textContent = entry.name;
+          appendLatexText(nameSpan, entry.name);
           left.appendChild(nameSpan);
           if (entry.aliases?.length) {
             const aliasSpan = document.createElement('div');
             aliasSpan.className = 'text-[11px] text-slate-400 truncate';
-            aliasSpan.textContent = entry.aliases.join(', ');
+            appendLatexText(aliasSpan, entry.aliases.join(', '));
             left.appendChild(aliasSpan);
           }
           const pageBadge = document.createElement('span');
@@ -963,9 +1101,9 @@
       const pool = searchAll ? state.pages.flatMap((p) => p.entries.map((e) => ({ page: p, entry: e }))) : activePage.entries.map((e) => ({ page: activePage, entry: e }));
       const filtered = searchChars.length > 0
         ? pool.filter(({ entry }) => {
-            const hay = normalizeText([entry.name, entry.meaning, entry.example, entry.pos, ...(entry.aliases || []), ...(entry.synonyms || []), ...(entry.caveats || [])].join(' '));
-            return searchChars.every((ch) => hay.includes(ch));
-          })
+          const hay = normalizeText([entry.name, entry.meaning, entry.example, entry.pos, ...(entry.aliases || []), ...(entry.synonyms || []), ...(entry.caveats || [])].join(' '));
+          return searchChars.every((ch) => hay.includes(ch));
+        })
         : pool;
 
       document.getElementById('entryCountBadge').textContent = String(filtered.length);
@@ -1059,7 +1197,7 @@
         if (entry.aliases?.length) {
           const al = document.createElement('p');
           al.className = 'text-xs whitespace-pre-line text-slate-500 dark:text-slate-400';
-          al.append(`${t('labelAliases')}: `); appendHighlightedText(al, entry.aliases.join(', '), q);
+          al.append(`${t('labelAliases')}: `); appendLatexText(al, entry.aliases.join(', '), q);
           card.appendChild(al);
         }
 
@@ -1230,9 +1368,8 @@
         const isActive = page.id === state.activePageId;
         const wrap = document.createElement('div');
         wrap.draggable = true;
-        wrap.className = `inline-flex items-center gap-1 rounded-xl border px-2 py-1 text-xs font-semibold transition ${
-          isActive ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
-        }`;
+        wrap.className = `inline-flex items-center gap-1 rounded-xl border px-2 py-1 text-xs font-semibold transition ${isActive ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+          }`;
         wrap.addEventListener('dragstart', () => { draggedPageId = page.id; });
         wrap.addEventListener('dragover', (e) => e.preventDefault());
         wrap.addEventListener('drop', (e) => {
@@ -1254,12 +1391,12 @@
         const leftBtn = document.createElement('button');
         leftBtn.type = 'button'; leftBtn.textContent = '←'; leftBtn.disabled = idx === 0;
         leftBtn.className = 'px-1 opacity-75 hover:opacity-100 disabled:opacity-25';
-        leftBtn.addEventListener('click', (e) => { e.stopPropagation(); [state.pages[idx - 1], state.pages[idx]] = [state.pages[idx], state.pages[idx - 1]]; saveState(); renderPages(); });
+        leftBtn.addEventListener('click', (e) => { e.stopPropagation();[state.pages[idx - 1], state.pages[idx]] = [state.pages[idx], state.pages[idx - 1]]; saveState(); renderPages(); });
 
         const rightBtn = document.createElement('button');
         rightBtn.type = 'button'; rightBtn.textContent = '→'; rightBtn.disabled = idx === state.pages.length - 1;
         rightBtn.className = 'px-1 opacity-75 hover:opacity-100 disabled:opacity-25';
-        rightBtn.addEventListener('click', (e) => { e.stopPropagation(); [state.pages[idx + 1], state.pages[idx]] = [state.pages[idx], state.pages[idx + 1]]; saveState(); renderPages(); });
+        rightBtn.addEventListener('click', (e) => { e.stopPropagation();[state.pages[idx + 1], state.pages[idx]] = [state.pages[idx], state.pages[idx + 1]]; saveState(); renderPages(); });
 
         wrap.appendChild(tabBtn); wrap.appendChild(leftBtn); wrap.appendChild(rightBtn);
         container.appendChild(wrap);
@@ -1453,4 +1590,5 @@
     renderEntries();
   </script>
 </body>
+
 </html>
