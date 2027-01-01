@@ -641,6 +641,39 @@
                 example: '毎日少しずつプログラミングを練習する。',
                 synonyms: ['コーディング'],
                 caveats: ['\\[テスト\\] のように書くとエスケープされる。']
+              },
+              {
+                id: 'entry-dictionary',
+                name: '辞書',
+                aliases: ['じしょ', 'dictionary'],
+                pos: '名詞',
+                meaning: '語や語句の意味、読み、品詞などを一定の順序で収録した書物またはデータベース。',
+                translation: 'dictionary',
+                example: '新しい日英辞書で、その語の用法を調べた。',
+                synonyms: ['辞典', '字引'],
+                caveats: []
+              },
+              {
+                id: 'entry-learning',
+                name: '学習',
+                aliases: ['がくしゅう', 'learning'],
+                pos: '名詞',
+                meaning: '知識や技能を勉強して身につけること。',
+                translation: 'learning; study',
+                example: '短い学習セッションを毎日続けることが大切だ。',
+                synonyms: ['習得', '勉強'],
+                caveats: []
+              },
+              {
+                id: 'entry-expression',
+                name: '表現',
+                aliases: ['ひょうげん', 'expression'],
+                pos: '名詞',
+                meaning: '考えや感情を言葉や文章などで外に示すこと、およびその形。',
+                translation: 'expression',
+                example: '同じ意味でも、場面に応じた表現を選ぶ必要がある。',
+                synonyms: ['言い回し', '表し方'],
+                caveats: []
               }
             ]
           },
@@ -658,6 +691,128 @@
                 example: 'ベテランでもケアレスミスをする。まさに猿も木から落ちるだ。',
                 synonyms: ['弘法も筆の誤り'],
                 caveats: ['自分自身を謙遜して使うと自然。']
+              },
+              {
+                id: 'entry-isshokenmei',
+                name: '一所懸命',
+                aliases: ['いっしょうけんめい'],
+                pos: '三字熟語',
+                meaning: '命がけの覚悟で、あることに全力を尽くすさま。',
+                translation: 'with all one\'s might',
+                example: '彼は試験に合格するため、一所懸命に勉強している。',
+                synonyms: ['全力投球', '精一杯'],
+                caveats: []
+              },
+              {
+                id: 'entry-chikara',
+                name: '微力',
+                aliases: ['びりょく'],
+                pos: '名詞',
+                meaning: '自分の力が小さく、役に立つか疑わしいことを謙遜して表す語。',
+                translation: 'little ability; humble strength',
+                example: '微力ながら、チームの成功に貢献できればうれしいです。',
+                synonyms: ['ささやかな力'],
+                caveats: ['相手への謙遜表現として用いる。']
+              },
+              {
+                id: 'entry-insight',
+                name: '洞察',
+                aliases: ['どうさつ', 'insight'],
+                pos: '名詞',
+                meaning: '物事の本質を深く鋭く理解する能力、または理解そのもの。',
+                translation: 'insight',
+                example: '長い観察から、問題の原因について洞察を得た。',
+                synonyms: ['見識', '洞察力'],
+                caveats: []
+              }
+            ]
+          },
+          {
+            id: 'page-life',
+            name: '生活語彙',
+            entries: [
+              {
+                id: 'entry-schedule',
+                name: '予定',
+                aliases: ['よてい', 'schedule'],
+                pos: '名詞',
+                meaning: 'これから行うことを決めておいた計画や日程。',
+                translation: 'schedule; plan',
+                example: '今週の予定は月曜日に確定する。',
+                synonyms: ['スケジュール', '日程'],
+                caveats: []
+              },
+              {
+                id: 'entry-preparation',
+                name: '準備',
+                aliases: ['じゅんび', 'preparation'],
+                pos: '名詞',
+                meaning: 'することになる仕事や行事に備えて、あらかじめ整えること。',
+                translation: 'preparation',
+                example: '旅行の準備をしながら、必要な荷物をリストにまとめた。',
+                synonyms: ['支度', '用意'],
+                caveats: []
+              },
+              {
+                id: 'entry-feedback',
+                name: 'フィードバック',
+                aliases: ['feedback', '意見', '評価'],
+                pos: '名詞',
+                meaning: '行動や成果に対して伝えられる意見、評価、反応。',
+                translation: 'feedback',
+                example: '同僚のフィードバックを参考に、資料を修正した。',
+                synonyms: ['反応', '所感'],
+                caveats: []
+              },
+              {
+                id: 'entry-cooperation',
+                name: '協力',
+                aliases: ['きょうりょく', 'cooperation'],
+                pos: '名詞',
+                meaning: '共通の目的を達成するために、力を合わせて働くこと。',
+                translation: 'cooperation',
+                example: '二つのチームが協力して期限までに計画を完成させた。',
+                synonyms: ['共同', '連携'],
+                caveats: []
+              }
+            ]
+          },
+          {
+            id: 'page-math',
+            name: '数学・LaTeX',
+            entries: [
+              {
+                id: 'entry-probability',
+                name: '確率',
+                aliases: ['かくりつ', 'probability'],
+                pos: '名詞',
+                meaning: 'ある事象が起こりうる度合いを数で表したもの。和事象は $P(A)+P(B)-P(A\\cap B)$で求められる。',
+                translation: 'probability',
+                example: 'コインの表が出る確率は $$P(\\text{表})=\\frac{1}{2}$$ である。',
+                synonyms: ['可能性'],
+                caveats: []
+              },
+              {
+                id: 'entry-quadratic',
+                name: '二次方程式',
+                aliases: ['にじほうていしき', 'quadratic equation'],
+                pos: '名詞',
+                meaning: '未知数の最高次数が $2$ の方程式。一般形は $ax^2+bx+c=0$である。',
+                translation: 'quadratic equation',
+                example: '$x^2-5x+6=0$ の解は $x=2$ または $x=3$ である。',
+                synonyms: ['2次方程式'],
+                caveats: []
+              },
+              {
+                id: 'entry-integral',
+                name: '定積分',
+                aliases: ['ていせきぶん', 'definite integral'],
+                pos: '名詞',
+                meaning: '区間の両端を指定して面積や累積量を求める積分。',
+                translation: 'definite integral',
+                example: '$$\\int_0^1 x^2\\,dx=\\frac{1}{3}$$',
+                synonyms: ['積分値'],
+                caveats: []
               }
             ]
           }

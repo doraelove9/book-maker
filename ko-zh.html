@@ -602,6 +602,36 @@
                 example: '매일 조금씩 프로그래밍을 연습한다.',
                 synonyms: ['코딩'],
                 caveats: ['\\[테스트\\]처럼 쓰면 이스케이프된다.']
+              },
+              {
+                id: 'entry-dictionary',
+                name: '사전',
+                aliases: ['dictionary', '词典'],
+                pos: '명사',
+                meaning: '단어의 뜻, 발음, 품사 등을 일정한 순서로 수록한 책이나 데이터베이스.',
+                example: '새로 나온 한국어·중국어 사전에서 두 낱말의 차이를 찾았다.',
+                synonyms: ['어전', '词典'],
+                caveats: []
+              },
+              {
+                id: 'entry-learning',
+                name: '학습',
+                aliases: ['learning', '연구'],
+                pos: '명사',
+                meaning: '지식이나 기술을 공부하여 익히는 과정.',
+                example: '매일 짧은 학습 세션을 만드는 것이 장기 기억에 도움이 된다.',
+                synonyms: ['배움', '공부'],
+                caveats: []
+              },
+              {
+                id: 'entry-expression',
+                name: '표현',
+                aliases: ['expression', '表現'],
+                pos: '명사',
+                meaning: '생각이나 느낌을 말이나 글로 나타내는 것 또는 그 말이나 글.',
+                example: '같은 의미라도 상황에 따라 적절한 표현이 달라진다.',
+                synonyms: ['말씨', '표현 방식'],
+                caveats: []
               }
             ]
           },
@@ -617,6 +647,118 @@
                 meaning: '문제를 해결하기 위한 명확하고 유한한 단계별 절차.',
                 example: '정렬 알고리즘의 시간 복잡도를 비교했다.',
                 synonyms: ['연산 절차'],
+                caveats: []
+              },
+              {
+                id: 'entry-step-by-step',
+                name: '차근차근',
+                aliases: ['단계적으로', '천천히'],
+                pos: '부사',
+                meaning: '일을 서두르지 않고 한 단계씩 순서대로 진행함.',
+                example: '처음에는 차근차근 기초 문법부터 익혀 보자.',
+                synonyms: ['단계적으로'],
+                caveats: []
+              },
+              {
+                id: 'entry-insight',
+                name: '통찰',
+                aliases: ['insight', '洞察'],
+                pos: '명사',
+                meaning: '사물이나 현상의 본질을 깊고 빠르게 이해하는 능력 또는 그 이해.',
+                example: '오랜 관찰 끝에 문제의 원인에 대한 통찰을 얻었다.',
+                synonyms: ['직관', '통찰력'],
+                caveats: []
+              },
+              {
+                id: 'entry-context',
+                name: '문맥',
+                aliases: ['context', '上下文'],
+                pos: '명사',
+                meaning: '어휘나 문장이 앞뒤와 맺는 관계 및 그러한 관계 속의 상황.',
+                example: '낱말의 뜻은 단독으로 보기보다 문맥을 고려해야 한다.',
+                synonyms: ['앞뒤 맥락', '상황'],
+                caveats: []
+              }
+            ]
+          },
+          {
+            id: 'page-life',
+            name: '생활 어휘',
+            entries: [
+              {
+                id: 'entry-schedule',
+                name: '일정',
+                aliases: ['schedule', '日程'],
+                pos: '명사',
+                meaning: '어떤 일을 행할 날짜, 시간 또는 순서를 정해 놓은 계획.',
+                example: '이번 주 일정은 월요일에 확정할 예정이다.',
+                synonyms: ['스케줄', '계획'],
+                caveats: []
+              },
+              {
+                id: 'entry-preparation',
+                name: '준비',
+                aliases: ['preparation', '準備'],
+                pos: '명사',
+                meaning: '해야 할 일을 위해 미리 갖추거나 계획하는 것.',
+                example: '여행 준비를 할 때 필요한 물품부터 확인했다.',
+                synonyms: ['채비', '사전 조치'],
+                caveats: []
+              },
+              {
+                id: 'entry-feedback',
+                name: '피드백',
+                aliases: ['feedback', '反馈'],
+                pos: '명사',
+                meaning: '어떤 행동이나 결과에 대해 전달되는 평가, 의견 또는 반응.',
+                example: '동료의 피드백을 반영해 발표 자료를 수정했다.',
+                synonyms: ['반응', '후기 평가'],
+                caveats: []
+              },
+              {
+                id: 'entry-cooperation',
+                name: '협력',
+                aliases: ['cooperation', '협동', '合作'],
+                pos: '명사',
+                meaning: '같은 목적을 이루기 위해 여러 사람이 힘을 합치는 일.',
+                example: '두 팀은 협력하여 기한 안에 프로젝트를 완성했다.',
+                synonyms: ['협동', '공조'],
+                caveats: []
+              }
+            ]
+          },
+          {
+            id: 'page-math',
+            name: '수학·LaTeX',
+            entries: [
+              {
+                id: 'entry-probability',
+                name: '확률',
+                aliases: ['probability', '確率'],
+                pos: '명사',
+                meaning: '어떤 사건이 일어날 가능성을 수로 나타낸 값. 두 사건의 합은 $P(A)+P(B)-P(A\\cap B)$처럼 계산할 수 있다.',
+                example: '동전을 던졌을 때 앞면이 나올 확률은 $$P(\\text{앞면})=\\frac{1}{2}$$이다.',
+                synonyms: ['가능성'],
+                caveats: []
+              },
+              {
+                id: 'entry-quadratic',
+                name: '이차방정식',
+                aliases: ['quadratic equation', '二次方程式'],
+                pos: '명사',
+                meaning: '미지수의 최고 차수가 $2$인 방정식. 일반형은 $ax^2+bx+c=0$이다.',
+                example: '$x^2-5x+6=0$의 해는 $x=2$ 또는 $x=3$이다.',
+                synonyms: ['2차 방정식'],
+                caveats: []
+              },
+              {
+                id: 'entry-integral',
+                name: '정적분',
+                aliases: ['definite integral', '定積分'],
+                pos: '명사',
+                meaning: '구간의 두 끝값을 사용하여 넓이나 누적량을 계산하는 정해진 구간의 적분.',
+                example: '$$\\int_0^1 x^2\\,dx=\\frac{1}{3}$$',
+                synonyms: ['정적분값'],
                 caveats: []
               }
             ]
